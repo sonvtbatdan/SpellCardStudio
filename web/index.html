@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spell Card Studio — Behind The Curtain</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style id="dynamicFontsStyle"></style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- TOP HEADER BAR -->
+    <header class="top-bar glass-panel">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2.5"></rect>
+            <path d="M8 7h8"></path>
+            <circle cx="12" cy="13" r="3"></circle>
+            <path d="M8 18h8"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Spell Card Studio</span>
+          <span class="brand-sub">Behind The Curtain</span>
+        </div>
+      </div>
+
+      <div class="toolbar-group">
+        <div class="segmented" role="group" aria-label="Chế độ xem">
+          <button id="btnViewSingle" class="seg-btn active" type="button" title="Xem từng thẻ">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/></svg>
+            <span>Single</span>
+          </button>
+          <button id="btnViewGrid" class="seg-btn" type="button" title="Xem lưới nhiều thẻ">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            <span>Grid</span>
+          </button>
+        </div>
+
+        <button id="btnUndo" class="icon-btn" type="button" title="Hoàn tác (Ctrl+Z)" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button id="btnRedo" class="icon-btn" type="button" title="Làm lại (Ctrl+Y)" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+        </button>
+      </div>
+
+      <div class="toolbar-group">
+        <label class="preset-label" for="presetSelect">Preset</label>
+        <select id="presetSelect" class="glass-select preset-select" title="Chọn mẫu bố cục nhanh"></select>
+        <button id="btnSavePreset" class="glass-btn btn-sm" type="button" title="Lưu cấu hình hiện tại thành Preset">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Lưu Preset</span>
+        </button>
+      </div>
+
+      <div class="toolbar-group">
+        <label class="preset-label" for="iconThemeSelect">Icons</label>
+        <select id="iconThemeSelect" class="glass-select icon-theme-select" title="Chọn bộ theme icon cho thẻ"></select>
+      </div>
+
+      <div class="toolbar-group">
+        <label class="preset-label" for="numberSetSelect">Số</label>
+        <select id="numberSetSelect" class="glass-select number-set-select" title="Chọn bộ số 0-9 cho thẻ"></select>
+      </div>
+
+      <div class="toolbar-group">
+        <button id="btnGuides" class="glass-btn btn-sm" type="button" title="Hiện/Ẩn đường căn lề">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="M12 3v18M3 12h18"/></svg>
+          <span>Guides</span>
+        </button>
+        <div class="zoom-group">
+          <button id="btnZoomOut" class="icon-btn" type="button" title="Thu nhỏ">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
+          </button>
+          <button id="btnZoomFit" class="glass-btn btn-xs" type="button" title="Vừa khung">Fit</button>
+          <span id="zoomLabel" class="zoom-label">75%</span>
+          <button id="btnZoomIn" class="icon-btn" type="button" title="Phóng to">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="toolbar-group toolbar-actions">
+        <button id="btnReload" class="glass-btn btn-sm" type="button" title="Đọc lại spells.xlsx & Workplace">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          <span>Reload</span>
+        </button>
+        <button id="btnSaveState" class="glass-btn btn-sm" type="button" title="Lưu trạng thái studio">
+          <span id="dirtyDot" class="status-dot saved"></span>
+          <span id="saveLabel">Đã lưu</span>
+        </button>
+        <button id="btnExportOne" class="glass-btn btn-sm btn-accent" type="button" title="Xuất PNG thẻ đang xem">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Xuất PNG</span>
+        </button>
+        <button id="btnExportBatch" class="glass-btn btn-sm" type="button" title="Xuất hàng loạt các thẻ đã chọn / đã lọc">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="13" height="15" rx="2"/><path d="M4 6v14a2 2 0 0 0 2 2h12"/></svg>
+          <span>Xuất loạt</span>
+        </button>
+        <button id="btnSettings" class="icon-btn" type="button" title="Cài đặt đường dẫn & Xuất Excel">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT PANEL: CARD LIST & FILTERS -->
+      <aside class="left-panel glass-panel" aria-label="Danh sách thẻ bài">
+        <div class="panel-header">
+          <div class="search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="searchInput" type="search" placeholder="Tìm tên, id, mô tả, code (FWA)..." autocomplete="off" />
+          </div>
+
+          <div class="filter-grid">
+            <select id="filterRarity" class="glass-select" title="Lọc theo Rarity">
+              <option value="all">Rarity: Tất cả</option>
+              <option value="Common">Normal / Common</option>
+              <option value="Rare">Rare</option>
+              <option value="Legendary">Legendary</option>
+              <option value="Unique">Unique</option>
+            </select>
+            <select id="filterCategory" class="glass-select" title="Lọc theo Type/Category">
+              <option value="all">Type: Tất cả</option>
+              <option value="Offensive">Offensive</option>
+              <option value="Defensive">Defensive</option>
+              <option value="Utility">Utility</option>
+            </select>
+            <select id="filterKind" class="glass-select" title="Lọc theo nhóm (Spell/Starter/Power)">
+              <option value="all">Kind: Tất cả</option>
+              <option value="Spell">Spell</option>
+              <option value="Starter">Starter</option>
+              <option value="Power">Power</option>
+            </select>
+            <select id="filterOrbs" class="glass-select" title="Lọc theo số ngọc">
+              <option value="all">Orbs: Tất cả</option>
+              <option value="1">1 Orb</option>
+              <option value="2">2 Orbs</option>
+              <option value="3">3 Orbs</option>
+              <option value="4">4 Orbs</option>
+            </select>
+            <select id="filterState" class="glass-select filter-span2" title="Lọc theo trạng thái chỉnh sửa">
+              <option value="all">Trạng thái: Tất cả</option>
+              <option value="has_tube">Có ống (Durability / Charge)</option>
+              <option value="override">Đã override riêng</option>
+              <option value="has_art">Đã có hình minh họa</option>
+            </select>
+          </div>
+
+          <div class="select-all-bar">
+            <label class="select-all-label" title="Tick chọn tất cả thẻ đang khớp bộ lọc">
+              <input id="selectAllFiltered" type="checkbox" />
+              <span id="selectAllText">Chọn hết theo bộ lọc (0/0)</span>
+            </label>
+            <div class="select-all-meta">
+              <span id="selectedBadge" class="chip chip-muted">0 đã chọn</span>
+              <button id="btnClearSelection" class="link-btn" type="button" hidden>Bỏ chọn</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="cardList" class="card-list" role="listbox" aria-label="Danh sách Spell Cards"></div>
+      </aside>
+
+      <!-- CENTER STAGE -->
+      <section class="center-stage" aria-label="Xem trước thiết kế thẻ">
+        <div id="singleStage" class="single-stage">
+          <div class="canvas-viewport" id="canvasViewport">
+            <div class="canvas-frame-wrap" id="canvasWrap">
+              <canvas id="cardCanvas" width="750" height="1000" tabindex="0"></canvas>
+            </div>
+          </div>
+          <div class="stage-hint-bar">
+            <span id="activeCardMeta">Chưa chọn thẻ</span>
+            <span class="hint-sep">•</span>
+            <span>Kéo thả / Mũi tên di chuyển (Shift: 10px) • Ctrl+Scroll để scale object đang chọn • Esc bỏ chọn • Double-click sửa dữ liệu</span>
+          </div>
+        </div>
+
+        <div id="gridStage" class="grid-stage" hidden>
+          <div class="grid-toolbar">
+            <span id="gridSummary" class="chip chip-sky">0 thẻ</span>
+            <span class="grid-note">Click vào thẻ bất kỳ để mở trong chế độ Single</span>
+          </div>
+          <div id="gridCards" class="grid-cards"></div>
+        </div>
+
+        <!-- COLLAPSIBLE CARD DATA EDITOR -->
+        <div class="data-drawer glass-panel" id="dataDrawer">
+          <button id="btnToggleDataDrawer" class="drawer-toggle" type="button" aria-expanded="false">
+            <span class="drawer-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>Dữ liệu thẻ đang xem (Tên, Pattern, Effect, Hình minh họa, Chỉ số)</span>
+            </span>
+            <span class="drawer-chevron">▲</span>
+          </button>
+          <div id="dataDrawerBody" class="drawer-body" hidden>
+            <div class="data-grid">
+              <label class="field">
+                <span>Tên Spell</span>
+                <input id="edName" type="text" />
+              </label>
+              <label class="field">
+                <span>Pattern Code (F/W/A)</span>
+                <input id="edCode" type="text" maxlength="5" placeholder="vd: FWA" />
+              </label>
+              <label class="field">
+                <span>Rarity</span>
+                <select id="edRarity" class="glass-select">
+                  <option value="Common">Common (Normal)</option>
+                  <option value="Rare">Rare</option>
+                  <option value="Legendary">Legendary</option>
+                  <option value="Unique">Unique</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Category (Type)</span>
+                <select id="edCategory" class="glass-select">
+                  <option value="Offensive">Offensive</option>
+                  <option value="Defensive">Defensive</option>
+                  <option value="Utility">Utility</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Kind</span>
+                <select id="edType" class="glass-select">
+                  <option value="Spell">Spell</option>
+                  <option value="Starter">Starter</option>
+                  <option value="Power">Power</option>
+                </select>
+              </label>
+              <label class="field field-wide">
+                <span>Effect (Mô tả công dụng)</span>
+                <textarea id="edEffect" rows="2"></textarea>
+              </label>
+              <label class="field">
+                <span>Slot 1 (Dmg / Burn / Weak / Thorns / Dodge)</span>
+                <input id="edSlot1Val" type="text" placeholder="vd: 3 hoặc +1" />
+              </label>
+              <label class="field">
+                <span>Slot 2 (Shield / Might / Expose / Stun)</span>
+                <input id="edSlot2Val" type="text" placeholder="vd: +2" />
+              </label>
+              <label class="field">
+                <span>Slot 3 (Heal / Vuln / Marble / Cost / Charge)</span>
+                <input id="edSlot3Val" type="text" placeholder="vd: +1 hoặc -2 hoặc 3" />
+              </label>
+              <label class="field">
+                <span>Slot 4 (Meta: Dur / CD / Rep / Eph / Replace)</span>
+                <input id="edSlot4Val" type="text" placeholder="vd: 2" />
+              </label>
+              <label class="field">
+                <span>Hình minh họa (Art)</span>
+                <div class="inline-picker">
+                  <select id="edArtSelect" class="glass-select"></select>
+                  <button id="btnUploadArt" class="glass-btn btn-xs" type="button">Upload</button>
+                </div>
+              </label>
+              <label class="field">
+                <span>Hình nền (Art BG)</span>
+                <div class="inline-picker">
+                  <select id="edBgSelect" class="glass-select"></select>
+                  <button id="btnUploadBg" class="glass-btn btn-xs" type="button">Upload</button>
+                </div>
+              </label>
+              <div class="field field-actions">
+                <button id="btnResetSpellData" class="glass-btn btn-xs" type="button">Khôi phục từ Excel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: INSPECTOR -->
+      <aside class="right-panel glass-panel" aria-label="Bảng hiệu chỉnh thiết kế">
+        <div id="scopeBanner" class="scope-banner scope-single">
+          <div class="scope-top">
+            <span id="scopeBadge" class="scope-pill">Thẻ riêng</span>
+            <button id="btnToggleGlobal" class="glass-btn btn-xs" type="button" title="Chuyển nhanh giữa sửa Chung (toàn bộ) và sửa Riêng">
+              Sửa Chung (Global)
+            </button>
+          </div>
+          <div id="scopeTitle" class="scope-title">Đang hiệu chỉnh: —</div>
+          <div id="scopeSub" class="scope-sub">Thay đổi chỉ tác dụng lên thẻ này (override).</div>
+          <div class="scope-actions">
+            <button id="btnResetScope" class="glass-btn btn-xs btn-warn" type="button" hidden>
+              Reset về mặc định Chung
+            </button>
+          </div>
+        </div>
+
+        <div id="inspectorScroll" class="inspector-scroll"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ICON PICKER MODAL -->
+  <div id="iconModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="iconModalTitle">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h2 id="iconModalTitle">Chọn Icon Chỉ số</h2>
+        <div class="modal-header-actions">
+          <button id="btnUploadIconModal" class="glass-btn btn-xs" type="button">+ Upload Icon PNG</button>
+          <button id="btnCloseIconModal" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+        </div>
+      </div>
+      <div class="modal-toolbar">
+        <input id="iconSearchInput" type="search" placeholder="Tìm tên icon (shield, burn, cooldown, durability...)" />
+        <div class="segmented" id="iconGroupTabs">
+          <button class="seg-btn active" data-group="all" type="button">Tất cả</button>
+          <button class="seg-btn" data-group="v2" type="button">V2 Shaded</button>
+          <button class="seg-btn" data-group="have" type="button">Have</button>
+          <button class="seg-btn" data-group="missing" type="button">Keywords</button>
+          <button class="seg-btn" data-group="uploads" type="button">Uploads</button>
+        </div>
+      </div>
+      <div id="iconGrid" class="icon-grid"></div>
+      <div class="modal-footer">
+        <button id="btnIconAuto" class="glass-btn btn-sm" type="button">Dùng icon tự động theo thẻ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS & EXCEL EXPORT MODAL -->
+  <div id="settingsModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card glass-panel modal-sm">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">Cài đặt Đường dẫn & Dữ liệu</h2>
+        <button id="btnCloseSettings" class="icon-btn" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div class="settings-body">
+        <label class="field">
+          <span>File Excel (spells_4slots.xlsx)</span>
+          <input id="setSpellsXlsx" type="text" />
+        </label>
+        <label class="field">
+          <span>Thư mục Workplace (Frames, Icons, Orbs, Art)</span>
+          <input id="setWorkplaceDir" type="text" />
+        </label>
+        <label class="field">
+          <span>Thư mục Fonts</span>
+          <input id="setFontsDir" type="text" />
+        </label>
+        <label class="field">
+          <span>Thư mục Xuất PNG</span>
+          <input id="setExportDir" type="text" />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button id="btnExportExcel" class="glass-btn btn-sm" type="button">Xuất bản Excel đã chỉnh (spells_edited.xlsx)</button>
+        <button id="btnSaveSettings" class="glass-btn btn-sm btn-accent" type="button">Lưu & Tải lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN FILE INPUT FOR UPLOADS -->
+  <input id="hiddenFileInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

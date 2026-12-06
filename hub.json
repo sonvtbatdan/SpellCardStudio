@@ -1,0 +1,19 @@
+{
+  "id": "spell-card-studio",
+  "name": "Spell Card Studio",
+  "tier": "02_studio",
+  "type": "app",
+  "port": 7755,
+  "start": "SpellCardStudio.exe",
+  "resources": [],
+  "calls": [
+    "the-last-tree"
+  ],
+  "tags": [
+    "studio",
+    "cards",
+    "game-tool",
+    "behind-the-curtain"
+  ],
+  "desc": "Studio xem, thiết kế bố cục và xuất thẻ phép (Spell Card) cho game Behind The Curtain."
+}
