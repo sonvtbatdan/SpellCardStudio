@@ -5,6 +5,7 @@
   "type": "app",
   "port": 7755,
   "start": "SpellCardStudio.exe",
+  "embed_cmd": "SpellCardStudio.exe --server-only",
   "resources": [],
   "calls": [
     "the-last-tree"

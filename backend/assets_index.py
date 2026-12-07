@@ -244,6 +244,10 @@ def _extract_sockets(name: str) -> Optional[int]:
     return None
 
 
+# Khung phủ kín: nền/ảnh trải toàn thẻ, khung vẽ đè lên (không có thanh ngăn ảnh/mô tả).
+FULL_BLEED_FRAMES = {"Frame Set Fire to the Rain.png", "Frame Glass Half Full.png"}
+
+
 def build_assets_catalog(workplace_dir: str | Path, fonts_dir: str | Path, uploads_dir: str | Path) -> Dict[str, Any]:
     wp = Path(workplace_dir)
     fp = Path(fonts_dir)
@@ -293,11 +297,15 @@ def build_assets_catalog(workplace_dir: str | Path, fonts_dir: str | Path, uploa
             ("cards_test/final/Frame Rare.png", "Frame Rare", 0),
             ("cards_test/final/Frame Legendary.png", "Frame Legendary", 0),
             ("Brass Frame.png", "Brass Frame (No Divider)", 0),
+            ("Frame Set Fire to the Rain.png", "Frame Set Fire to the Rain", 3),
+            ("Frame Glass Half Full.png", "Frame Glass Half Full", 3),
         ]
         for rel, label, sockets in plain_candidates:
             fpath = wp / rel
             if fpath.is_file():
                 meta = measure_frame_metrics(fpath)
+                if rel in FULL_BLEED_FRAMES:
+                    meta = {**meta, "hasDivider": False, "artWindow": {"x0": 0.045, "y0": 0.04, "x1": 0.955, "y1": 0.96}}
                 frames["plain"].append({
                     "id": re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_"),
                     "name": label,
@@ -547,6 +555,9 @@ def build_assets_catalog(workplace_dir: str | Path, fonts_dir: str | Path, uploa
             glyph_map = {str(d): f"{d}.png" for d in range(10)}
             glyph_map["+"] = "plus.png"
             glyph_map["-"] = "minus.png"
+            glyph_map["x"] = "mul.png"
+            glyph_map["X"] = "mul.png"
+            glyph_map["×"] = "mul.png"
             for ch, fname in glyph_map.items():
                 fpath = sdir / fname
                 if fpath.is_file():

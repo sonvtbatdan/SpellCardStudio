@@ -86,14 +86,15 @@ const INLINE_ICON_ALL = {
   extension: "Icon Extension.png",
 };
 
-const STAT_SLOTS = [
-  ["slot1", "Vị trí 1 (Ưu tiên 1)"],
-  ["slot2", "Vị trí 2 (Ưu tiên 2)"],
-  ["slot3", "Vị trí 3 (Ưu tiên 3)"],
-  ["slot4", "Vị trí 4 (Ưu tiên 4)"],
+const COMBAT_SLOTS = [
+  ["slot1", "Combat 1 (Vị trí 1)"],
+  ["slot2", "Combat 2 (Vị trí 2)"],
+  ["slot3", "Combat 3 (Vị trí 3)"],
 ];
 
-const RAW_STAT_KEYS = ["slot1Stat", "slot2Stat", "slot3Stat", "slot4Stat"];
+const COMBAT_STAT_KEYS = ["slot1Stat", "slot2Stat", "slot3Stat"];
+const META_SLOT = ["slot4", "Meta (Vị trí 4)"];
+const META_STAT_KEY = "slot4Stat";
 
 const CATEGORY_COLORS = {
   Offensive: ["#3a1111", "#681918", "#1d0707"],
@@ -331,24 +332,34 @@ export class CardRenderer {
   }
 
   resolveOrderedStatEntries(spell, cfg) {
-    const active = [];
-    for (const rawKey of RAW_STAT_KEYS) {
+    const activeCombat = [];
+    for (const rawKey of COMBAT_STAT_KEYS) {
       const spStat = spell?.[rawKey] || {};
       const valueStr = spStat.value !== undefined && spStat.value !== null ? String(spStat.value).trim() : "";
-      const hasAny = Boolean(valueStr || spStat.icon);
-      if (hasAny) {
-        active.push({ spStat, valueStr });
+      if (valueStr || spStat.icon) {
+        activeCombat.push({ spStat, valueStr });
       }
     }
+
     const out = [];
-    const limit = Math.min(active.length, STAT_SLOTS.length);
-    for (let i = 0; i < limit; i++) {
-      const [slot, label] = STAT_SLOTS[i];
+    const combatLimit = Math.min(activeCombat.length, COMBAT_SLOTS.length);
+    for (let i = 0; i < combatLimit; i++) {
+      const [slot, label] = COMBAT_SLOTS[i];
       const sCfg = cfg.stats?.[slot];
-      const { spStat, valueStr } = active[i];
+      const { spStat, valueStr } = activeCombat[i];
       const iconId = sCfg?.customIcon || spStat.icon || "";
-      out.push({ slot, label, sCfg, spStat, valueStr, iconId });
+      out.push({ group: "combat", slot, label, sCfg, spStat, valueStr, iconId });
     }
+
+    const metaStat = spell?.[META_STAT_KEY] || {};
+    const metaValueStr = metaStat.value !== undefined && metaStat.value !== null ? String(metaStat.value).trim() : "";
+    if (metaValueStr || metaStat.icon) {
+      const [slot, label] = META_SLOT;
+      const sCfg = cfg.stats?.[slot];
+      const iconId = sCfg?.customIcon || metaStat.icon || "";
+      out.push({ group: "meta", slot, label, sCfg, spStat: metaStat, valueStr: metaValueStr, iconId });
+    }
+
     return out;
   }
 
@@ -861,12 +872,12 @@ export class CardRenderer {
       hitRects.description = { x: dx - dw * 0.5, y: dy - dh * 0.5, w: dw, h: dh, label: "Description" };
     }
 
-    // 9. STAT BADGES (priority-compacted: slot1 -> slot2 -> slot3 -> slot4, extraStats)
+    // 9. STAT BADGES (2 separate groups: Combat compacted in slot1..slot3, Meta fixed at slot4, plus extraStats)
     for (const { slot, label, sCfg, valueStr, iconId } of this.resolveOrderedStatEntries(spell, cfg)) {
       if (!sCfg || sCfg.visible === false) continue;
       if (!valueStr && !iconId) continue;
 
-      const shiftedCfg = { ...sCfg, x: Number(sCfg.x ?? 150) + frameShiftX };
+      const shiftedCfg = { ...sCfg, x: Number(sCfg.x ?? 95) + frameShiftX };
       const rect = this._drawStatBadge(ctx, shiftedCfg, cfg.stats, valueStr, iconId, assets, forExport, iconTheme);
       if (rect) {
         hitRects[`stats.${slot}`] = { ...rect, label };
@@ -877,7 +888,7 @@ export class CardRenderer {
       for (const ex of spell.extraStats) {
         if (!ex.value && !ex.icon) continue;
         const sCfg = {
-          x: Number(ex.x ?? 375) + frameShiftX,
+          x: Number(ex.x ?? 325) + frameShiftX,
           y: Number(ex.y ?? 892),
           iconSize: Number(ex.iconSize ?? 46),
           fontSize: Number(ex.fontSize ?? 38),
@@ -1371,7 +1382,7 @@ export class CardRenderer {
       const dUrl = this.resolveDigitUrl(ch, numberSet, forExport);
       if (dUrl) {
         const img = this.getImage(dUrl);
-        const isSign = ch === "+" || ch === "-";
+        const isSign = ch === "+" || ch === "-" || ch === "x" || ch === "X" || ch === "×";
         const gh = isSign ? targetH * 0.68 : targetH;
         const estAspect = ch === "1" ? 0.58 : isSign ? 0.85 : 0.72;
         const gw = img ? gh * (img.width / Math.max(1, img.height)) : gh * estAspect;
@@ -1417,7 +1428,7 @@ export class CardRenderer {
   }
 
   _drawStatBadge(ctx, sCfg, sharedStats, valueStr, iconId, assets, forExport, iconTheme = "v2") {
-    const cx = Number(sCfg.x ?? 150);
+    const leftX = Number(sCfg.x ?? 95);
     const cy = Number(sCfg.y ?? 890);
     const iconSize = Number(sCfg.iconSize ?? 52);
     const fontSize = Number(sCfg.fontSize ?? 44);
@@ -1458,7 +1469,6 @@ export class CardRenderer {
     const hasText = Boolean(valueStr);
     const totalW = (hasIcon ? iconSize : 0) + (hasIcon && hasText ? gap : 0) + textW;
     const maxH = Math.max(iconSize, fontSize);
-    const leftX = cx - totalW * 0.5;
 
     const iconX = leftX;
     const textX = leftX + (hasIcon ? iconSize + gap : 0);
