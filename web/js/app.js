@@ -119,7 +119,7 @@ function getFilteredSpells() {
     if (orbs !== "all" && Number(sp.patternLength || 0) !== Number(orbs)) return false;
     if (st === "has_tube" && (!sp.tubeMode || sp.tubeMode === "none")) return false;
     if (st === "override" && countOverrides(appState.cardOverrides[sp.id]) === 0) return false;
-    if (st === "has_art" && !(sp.customArt || sp.matchedArt)) return false;
+    if (st === "has_art" && !(sp.customArt || sp.matchedArtV3 || sp.matchedArt)) return false;
     if (q) {
       const hay = `${sp.name} ${sp.id} ${sp.effect} ${sp.code}`.toLowerCase();
       if (!hay.includes(q)) return false;
@@ -252,14 +252,17 @@ function applyConfigEdits(entries, recordUndo = true, { liveDrag = false } = {})
   const scope = getEditScope();
   if (scope.mode === "global") {
     const activeSp = getActiveSpell();
-    const targetIds =
+    const allOverrideIds = Object.keys(appState.cardOverrides);
+    const defaultTargetIds =
       appState.selectedIds.size === appState.spells.length
-        ? Object.keys(appState.cardOverrides)
+        ? allOverrideIds
         : activeSp && appState.cardOverrides[activeSp.id]
         ? [activeSp.id]
         : [];
+    const globalClearPaths = new Set(["stats.iconTheme", "art.artSet", "stats.numberSet"]);
     for (const [dotPath, value] of entries) {
       setByPath(appState.globalConfig, dotPath, value);
+      const targetIds = globalClearPaths.has(dotPath) ? allOverrideIds : defaultTargetIds;
       for (const id of targetIds) {
         if (!appState.cardOverrides[id]) continue;
         deleteByPath(appState.cardOverrides[id], dotPath);
@@ -680,6 +683,7 @@ function buildInspector() {
       prefix: "art",
       open: false,
       controls: [
+        { path: "art.artSet", label: "Bộ hình minh họa", type: "select", options: [{ value: "v3", label: "Mới V3 (màu khác biệt)" }] },
         { path: "art.x", label: "Vị trí Art X", type: "range", min: 100, max: 650, step: 1 },
         { path: "art.y", label: "Vị trí Art Y", type: "range", min: 100, max: 700, step: 1 },
         { path: "art.scale", label: "Tỷ lệ Art", type: "range", min: 0.2, max: 2.0, step: 0.02 },
@@ -1076,8 +1080,14 @@ function syncInspectorValues() {
       b.btn.textContent = val ? val.split("/").pop() : "Tự động (Chọn...)";
     }
   }
+  if (dom.artSetSelect) {
+    const artSetVal = getByPath(cfg, "art.artSet") || "v3";
+    if ([...dom.artSetSelect.options].some((o) => o.value === artSetVal)) {
+      dom.artSetSelect.value = artSetVal;
+    }
+  }
   if (dom.iconThemeSelect) {
-    const themeVal = getByPath(cfg, "stats.iconTheme") || "v2";
+    const themeVal = getByPath(cfg, "stats.iconTheme") || "only_text";
     if ([...dom.iconThemeSelect.options].some((o) => o.value === themeVal)) {
       dom.iconThemeSelect.value = themeVal;
     }
@@ -1140,11 +1150,27 @@ function editSpellField(patch) {
 
 function getIconThemeOptions() {
   const raw = appState.assets.iconThemes || [];
-  if (raw.length) return raw;
-  return [
-    { id: "v2", name: "Flat 2D (v2)", count: 0 },
-    { id: "have", name: "Puppet Craft (have)", count: 0 },
+  const list = raw.length ? [...raw] : [{ id: "only_text", name: "Only Text", count: 0 }];
+  if (!list.some((t) => t.id === "only_text")) {
+    list.push({ id: "only_text", name: "Only Text", count: 0 });
+  }
+  return list;
+}
+
+function populateArtSetSelect() {
+  if (!dom.artSetSelect) return;
+  const spells = appState.spells || [];
+  const v3Count = spells.filter((s) => s.matchedArtV3).length;
+  const opts = [
+    { id: "v3", label: v3Count ? `Mới V3 (${v3Count})` : "Mới V3" },
   ];
+  dom.artSetSelect.innerHTML = "";
+  for (const item of opts) {
+    const o = document.createElement("option");
+    o.value = item.id;
+    o.textContent = item.label;
+    dom.artSetSelect.appendChild(o);
+  }
 }
 
 function populateIconThemeSelect() {
@@ -1161,9 +1187,10 @@ function populateIconThemeSelect() {
 
 function getNumberSetOptions() {
   const raw = appState.assets.numberSets || [];
-  const list = raw.map((n) => ({ id: n.id, name: n.name }));
-  list.push({ id: "font", name: "Font chữ thường" });
-  return list;
+  if (raw.length) {
+    return raw.map((n) => ({ id: n.id, name: n.name }));
+  }
+  return [{ id: "font", name: "Font chữ thường" }];
 }
 
 function getLetterSetOptions() {
@@ -1228,7 +1255,9 @@ function applyPresetById(id) {
 function renderIconGroupTabs(defaultGroup = "") {
   const tabs = [
     { id: "all", label: "Tất cả" },
-    ...getIconThemeOptions().map((t) => ({ id: t.id, label: t.name })),
+    ...getIconThemeOptions()
+      .filter((t) => t.id !== "only_text")
+      .map((t) => ({ id: t.id, label: t.name })),
     { id: "uploads", label: "Uploads" },
   ];
   const desired = tabs.some((t) => t.id === defaultGroup) ? defaultGroup : "all";
@@ -1250,7 +1279,7 @@ function openIconPicker(ctx) {
   const sp = getActiveSpell();
   const ov = scope.mode === "global" || !sp ? null : appState.cardOverrides[sp.id] || null;
   const cfg = scope.mode === "global" ? mergeCardConfig(appState.globalConfig, null) : mergeCardConfig(appState.globalConfig, ov);
-  renderIconGroupTabs(cfg.stats?.iconTheme || "v2");
+  renderIconGroupTabs(cfg.stats?.iconTheme || "only_text");
   renderIconGrid();
   dom.iconModal.hidden = false;
   dom.iconSearchInput.focus();
@@ -1528,6 +1557,7 @@ function refreshSelectionAndRender() {
 
 function refreshAllUI() {
   populatePresetSelect();
+  populateArtSetSelect();
   populateIconThemeSelect();
   populateNumberSetSelect();
   populateArtBgDropdowns();
@@ -1566,7 +1596,7 @@ async function loadBootstrap(reload = false) {
 function cacheDom() {
   const ids = [
     "dynamicFontsStyle", "btnViewSingle", "btnViewGrid", "btnUndo", "btnRedo",
-    "presetSelect", "btnSavePreset", "iconThemeSelect", "numberSetSelect", "btnGuides", "btnZoomOut", "btnZoomFit", "zoomLabel", "btnZoomIn",
+    "presetSelect", "btnSavePreset", "artSetSelect", "iconThemeSelect", "numberSetSelect", "btnGuides", "btnZoomOut", "btnZoomFit", "zoomLabel", "btnZoomIn",
     "btnReload", "btnSaveState", "dirtyDot", "saveLabel", "btnExportOne", "btnExportBatch", "btnSettings",
     "searchInput", "filterRarity", "filterCategory", "filterKind", "filterOrbs", "filterState",
     "selectAllFiltered", "selectAllText", "selectedBadge", "btnClearSelection", "cardList",
@@ -1594,6 +1624,11 @@ function bindEvents() {
   dom.btnRedo.addEventListener("click", performRedo);
 
   dom.presetSelect.addEventListener("change", () => applyPresetById(dom.presetSelect.value));
+  if (dom.artSetSelect) {
+    dom.artSetSelect.addEventListener("change", () => {
+      applyConfigEdit("art.artSet", dom.artSetSelect.value, true);
+    });
+  }
   dom.iconThemeSelect.addEventListener("change", () => {
     applyConfigEdit("stats.iconTheme", dom.iconThemeSelect.value, true);
   });

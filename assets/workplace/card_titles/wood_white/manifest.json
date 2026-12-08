@@ -1,0 +1,695 @@
+{
+  "air": {
+    "name": "Air",
+    "upper": "AIR",
+    "file": "air.png",
+    "width": 567,
+    "height": 256
+  },
+  "paper_cut": {
+    "name": "Paper Cut",
+    "upper": "PAPER CUT",
+    "file": "paper_cut.png",
+    "width": 1839,
+    "height": 256
+  },
+  "sharp_wind": {
+    "name": "Sharp Wind",
+    "upper": "SHARP WIND",
+    "file": "sharp_wind.png",
+    "width": 2024,
+    "height": 256
+  },
+  "adams_finger": {
+    "name": "Adam's Finger",
+    "upper": "ADAM'S FINGER",
+    "file": "adams_finger.png",
+    "width": 2531,
+    "height": 256
+  },
+  "adams_resolve": {
+    "name": "Adam's Resolve",
+    "upper": "ADAM'S RESOLVE",
+    "file": "adams_resolve.png",
+    "width": 2840,
+    "height": 256
+  },
+  "flicker": {
+    "name": "Flicker",
+    "upper": "FLICKER",
+    "file": "flicker.png",
+    "width": 1362,
+    "height": 256
+  },
+  "spark": {
+    "name": "Spark",
+    "upper": "SPARK",
+    "file": "spark.png",
+    "width": 1110,
+    "height": 256
+  },
+  "a_daughters_secret": {
+    "name": "A Daughter's Secret",
+    "upper": "A DAUGHTER'S SECRET",
+    "file": "a_daughters_secret.png",
+    "width": 3735,
+    "height": 256
+  },
+  "drop": {
+    "name": "Drop",
+    "upper": "DROP",
+    "file": "drop.png",
+    "width": 905,
+    "height": 256
+  },
+  "glass_half_full": {
+    "name": "Glass Half Full",
+    "upper": "GLASS HALF FULL",
+    "file": "glass_half_full.png",
+    "width": 2912,
+    "height": 256
+  },
+  "splash": {
+    "name": "Splash",
+    "upper": "SPLASH",
+    "file": "splash.png",
+    "width": 1286,
+    "height": 256
+  },
+  "aoles_magic": {
+    "name": "Aole's Magic",
+    "upper": "AOLE'S MAGIC",
+    "file": "aoles_magic.png",
+    "width": 2304,
+    "height": 256
+  },
+  "insight_of_the_pianist": {
+    "name": "Insight of the Pianist",
+    "upper": "INSIGHT OF THE PIANIST",
+    "file": "insight_of_the_pianist.png",
+    "width": 3985,
+    "height": 256
+  },
+  "tail_wind": {
+    "name": "Tail Wind",
+    "upper": "TAIL WIND",
+    "file": "tail_wind.png",
+    "width": 1646,
+    "height": 256
+  },
+  "energize": {
+    "name": "Energize",
+    "upper": "ENERGIZE",
+    "file": "energize.png",
+    "width": 1600,
+    "height": 256
+  },
+  "heat_wave": {
+    "name": "Heat Wave",
+    "upper": "HEAT WAVE",
+    "file": "heat_wave.png",
+    "width": 1879,
+    "height": 256
+  },
+  "freeze": {
+    "name": "Freeze!",
+    "upper": "FREEZE!",
+    "file": "freeze.png",
+    "width": 1332,
+    "height": 256
+  },
+  "sea_sickness": {
+    "name": "Sea Sickness",
+    "upper": "SEA SICKNESS",
+    "file": "sea_sickness.png",
+    "width": 2340,
+    "height": 256
+  },
+  "firelance": {
+    "name": "Firelance",
+    "upper": "FIRELANCE",
+    "file": "firelance.png",
+    "width": 1799,
+    "height": 256
+  },
+  "warm_up": {
+    "name": "Warm Up",
+    "upper": "WARM UP",
+    "file": "warm_up.png",
+    "width": 1537,
+    "height": 256
+  },
+  "whim_of_the_pianist": {
+    "name": "Whim of the Pianist",
+    "upper": "WHIM OF THE PIANIST",
+    "file": "whim_of_the_pianist.png",
+    "width": 3554,
+    "height": 256
+  },
+  "adams_fist": {
+    "name": "Adam's Fist",
+    "upper": "ADAM'S FIST",
+    "file": "adams_fist.png",
+    "width": 2072,
+    "height": 256
+  },
+  "sadistic_nature": {
+    "name": "Sadistic Nature",
+    "upper": "SADISTIC NATURE",
+    "file": "sadistic_nature.png",
+    "width": 2938,
+    "height": 256
+  },
+  "steam_gun": {
+    "name": "Steam Gun",
+    "upper": "STEAM GUN",
+    "file": "steam_gun.png",
+    "width": 1942,
+    "height": 256
+  },
+  "nilas_quickstep": {
+    "name": "Nila's Quickstep",
+    "upper": "NILA'S QUICKSTEP",
+    "file": "nilas_quickstep.png",
+    "width": 2962,
+    "height": 256
+  },
+  "wave": {
+    "name": "Wave",
+    "upper": "WAVE",
+    "file": "wave.png",
+    "width": 910,
+    "height": 256
+  },
+  "elizes_hesitation": {
+    "name": "Elize's Hesitation",
+    "upper": "ELIZE'S HESITATION",
+    "file": "elizes_hesitation.png",
+    "width": 3220,
+    "height": 256
+  },
+  "embracing_the_pain": {
+    "name": "Hemomancy",
+    "upper": "HEMOMANCY",
+    "file": "embracing_the_pain.png",
+    "width": 2200,
+    "height": 256
+  },
+  "smoke_screen": {
+    "name": "Smoke Screen",
+    "upper": "SMOKE SCREEN",
+    "file": "smoke_screen.png",
+    "width": 2546,
+    "height": 256
+  },
+  "full_glass": {
+    "name": "Full Glass",
+    "upper": "FULL GLASS",
+    "file": "full_glass.png",
+    "width": 1960,
+    "height": 256
+  },
+  "gone_like_the_wind": {
+    "name": "Gone Like the Wind",
+    "upper": "GONE LIKE THE WIND",
+    "file": "gone_like_the_wind.png",
+    "width": 3353,
+    "height": 256
+  },
+  "thousand_cuts": {
+    "name": "Thousand Cuts",
+    "upper": "THOUSAND CUTS",
+    "file": "thousand_cuts.png",
+    "width": 2778,
+    "height": 256
+  },
+  "focus_fire": {
+    "name": "Focus Fire",
+    "upper": "FOCUS FIRE",
+    "file": "focus_fire.png",
+    "width": 1888,
+    "height": 256
+  },
+  "snuffing_the_candle": {
+    "name": "Snuffing the Candle",
+    "upper": "SNUFFING THE CANDLE",
+    "file": "snuffing_the_candle.png",
+    "width": 3752,
+    "height": 256
+  },
+  "bite": {
+    "name": "Bite",
+    "upper": "BITE",
+    "file": "bite.png",
+    "width": 734,
+    "height": 256
+  },
+  "refreshing_wind": {
+    "name": "Refreshing Wind",
+    "upper": "REFRESHING WIND",
+    "file": "refreshing_wind.png",
+    "width": 2940,
+    "height": 256
+  },
+  "backdraft": {
+    "name": "Backdraft",
+    "upper": "BACKDRAFT",
+    "file": "backdraft.png",
+    "width": 2014,
+    "height": 256
+  },
+  "heat_center": {
+    "name": "Heat Center",
+    "upper": "HEAT CENTER",
+    "file": "heat_center.png",
+    "width": 2266,
+    "height": 256
+  },
+  "flagellum_of_the_first_apostle": {
+    "name": "Flagellum of the First Apostle",
+    "upper": "FLAGELLUM OF THE FIRST APOSTLE",
+    "file": "flagellum_of_the_first_apostle.png",
+    "width": 5862,
+    "height": 256
+  },
+  "forest_fire": {
+    "name": "Forest Fire",
+    "upper": "FOREST FIRE",
+    "file": "forest_fire.png",
+    "width": 2091,
+    "height": 256
+  },
+  "a_brothers_cleverness": {
+    "name": "A Brother's Cleverness",
+    "upper": "A BROTHER'S CLEVERNESS",
+    "file": "a_brothers_cleverness.png",
+    "width": 4351,
+    "height": 256
+  },
+  "a_brothers_cluelessness": {
+    "name": "A Brother's Cluelessness",
+    "upper": "A BROTHER'S CLUELESSNESS",
+    "file": "a_brothers_cluelessness.png",
+    "width": 4718,
+    "height": 256
+  },
+  "circle_of_life": {
+    "name": "Circle of Life",
+    "upper": "CIRCLE OF LIFE",
+    "file": "circle_of_life.png",
+    "width": 2450,
+    "height": 256
+  },
+  "aoles_grace": {
+    "name": "Aole's Grace",
+    "upper": "AOLE'S GRACE",
+    "file": "aoles_grace.png",
+    "width": 2324,
+    "height": 256
+  },
+  "cold_feet": {
+    "name": "Cold Feet",
+    "upper": "COLD FEET",
+    "file": "cold_feet.png",
+    "width": 1780,
+    "height": 256
+  },
+  "heed_my_call": {
+    "name": "Heed My Call",
+    "upper": "HEED MY CALL",
+    "file": "heed_my_call.png",
+    "width": 2404,
+    "height": 256
+  },
+  "moth_to_flame": {
+    "name": "Moth to Flame",
+    "upper": "MOTH TO FLAME",
+    "file": "moth_to_flame.png",
+    "width": 2738,
+    "height": 256
+  },
+  "still_lake": {
+    "name": "Still Lake",
+    "upper": "STILL LAKE",
+    "file": "still_lake.png",
+    "width": 1860,
+    "height": 256
+  },
+  "stream": {
+    "name": "Stream",
+    "upper": "STREAM",
+    "file": "stream.png",
+    "width": 1394,
+    "height": 256
+  },
+  "toxic_wind": {
+    "name": "Toxic Wind",
+    "upper": "TOXIC WIND",
+    "file": "toxic_wind.png",
+    "width": 1900,
+    "height": 256
+  },
+  "updraft": {
+    "name": "Updraft",
+    "upper": "UPDRAFT",
+    "file": "updraft.png",
+    "width": 1546,
+    "height": 256
+  },
+  "ludwigs_inspiration": {
+    "name": "Ludwig's Inspiration",
+    "upper": "LUDWIG'S INSPIRATION",
+    "file": "ludwigs_inspiration.png",
+    "width": 3676,
+    "height": 256
+  },
+  "pressure_cooker": {
+    "name": "Pressure Cooker",
+    "upper": "PRESSURE COOKER",
+    "file": "pressure_cooker.png",
+    "width": 3144,
+    "height": 256
+  },
+  "chosen_one": {
+    "name": "Chosen One",
+    "upper": "CHOSEN ONE",
+    "file": "chosen_one.png",
+    "width": 2090,
+    "height": 256
+  },
+  "alchemy": {
+    "name": "Forgery",
+    "upper": "FORGERY",
+    "file": "alchemy.png",
+    "width": 1543,
+    "height": 256
+  },
+  "fire_storm": {
+    "name": "Fire Storm",
+    "upper": "FIRE STORM",
+    "file": "fire_storm.png",
+    "width": 1984,
+    "height": 256
+  },
+  "sun_burn": {
+    "name": "Sun Burn",
+    "upper": "SUN BURN",
+    "file": "sun_burn.png",
+    "width": 1645,
+    "height": 256
+  },
+  "laser_beam": {
+    "name": "Laser Beam",
+    "upper": "LASER BEAM",
+    "file": "laser_beam.png",
+    "width": 2104,
+    "height": 256
+  },
+  "rain_of_pain": {
+    "name": "Rain of Pain",
+    "upper": "RAIN OF PAIN",
+    "file": "rain_of_pain.png",
+    "width": 2189,
+    "height": 256
+  },
+  "pyrophiliac": {
+    "name": "Pyrophiliac",
+    "upper": "PYROPHILIAC",
+    "file": "pyrophiliac.png",
+    "width": 2213,
+    "height": 256
+  },
+  "steam_engine": {
+    "name": "Steam Engine",
+    "upper": "STEAM ENGINE",
+    "file": "steam_engine.png",
+    "width": 2453,
+    "height": 256
+  },
+  "elemental_core": {
+    "name": "Elemental Core",
+    "upper": "ELEMENTAL CORE",
+    "file": "elemental_core.png",
+    "width": 2942,
+    "height": 256
+  },
+  "glass_cannon": {
+    "name": "Glass Cannon",
+    "upper": "GLASS CANNON",
+    "file": "glass_cannon.png",
+    "width": 2558,
+    "height": 256
+  },
+  "geyser": {
+    "name": "Geyser",
+    "upper": "GEYSER",
+    "file": "geyser.png",
+    "width": 1288,
+    "height": 256
+  },
+  "might_of_the_first_apostle": {
+    "name": "Might of the First Apostle",
+    "upper": "MIGHT OF THE FIRST APOSTLE",
+    "file": "might_of_the_first_apostle.png",
+    "width": 4980,
+    "height": 256
+  },
+  "hot_blood": {
+    "name": "Hot Blood",
+    "upper": "HOT BLOOD",
+    "file": "hot_blood.png",
+    "width": 1894,
+    "height": 256
+  },
+  "hot_spring": {
+    "name": "Hot Spring",
+    "upper": "HOT SPRING",
+    "file": "hot_spring.png",
+    "width": 1984,
+    "height": 256
+  },
+  "hail": {
+    "name": "Hail",
+    "upper": "HAIL",
+    "file": "hail.png",
+    "width": 767,
+    "height": 256
+  },
+  "knivels_innocence": {
+    "name": "Knivel's Innocence",
+    "upper": "KNIVEL'S INNOCENCE",
+    "file": "knivels_innocence.png",
+    "width": 3422,
+    "height": 256
+  },
+  "set_fire_to_the_rain": {
+    "name": "Set Fire to the Rain",
+    "upper": "SET FIRE TO THE RAIN",
+    "file": "set_fire_to_the_rain.png",
+    "width": 3590,
+    "height": 256
+  },
+  "mist": {
+    "name": "Mist",
+    "upper": "MIST",
+    "file": "mist.png",
+    "width": 822,
+    "height": 256
+  },
+  "nilas_blades": {
+    "name": "Nila's Blades",
+    "upper": "NILA'S BLADES",
+    "file": "nilas_blades.png",
+    "width": 2370,
+    "height": 256
+  },
+  "heat_armor": {
+    "name": "Heat Armor",
+    "upper": "HEAT ARMOR",
+    "file": "heat_armor.png",
+    "width": 2202,
+    "height": 256
+  },
+  "random_things_go": {
+    "name": "Random Things Go!",
+    "upper": "RANDOM THINGS GO!",
+    "file": "random_things_go.png",
+    "width": 3418,
+    "height": 256
+  },
+  "alcohol": {
+    "name": "Alcohol",
+    "upper": "ALCOHOL",
+    "file": "alcohol.png",
+    "width": 1564,
+    "height": 256
+  },
+  "over_exertion": {
+    "name": "Over Exertion",
+    "upper": "OVER EXERTION",
+    "file": "over_exertion.png",
+    "width": 2639,
+    "height": 256
+  },
+  "cyclone": {
+    "name": "Cyclone",
+    "upper": "CYCLONE",
+    "file": "cyclone.png",
+    "width": 1538,
+    "height": 256
+  },
+  "iron_maiden": {
+    "name": "Iron Maiden",
+    "upper": "IRON MAIDEN",
+    "file": "iron_maiden.png",
+    "width": 2186,
+    "height": 256
+  },
+  "rain": {
+    "name": "Rain",
+    "upper": "RAIN",
+    "file": "rain.png",
+    "width": 796,
+    "height": 256
+  },
+  "borrowed_warmth": {
+    "name": "Borrowed Warmth",
+    "upper": "BORROWED WARMTH",
+    "file": "borrowed_warmth.png",
+    "width": 3378,
+    "height": 256
+  },
+  "water_gun": {
+    "name": "Water Gun",
+    "upper": "WATER GUN",
+    "file": "water_gun.png",
+    "width": 1890,
+    "height": 256
+  },
+  "endless_well": {
+    "name": "Endless Well",
+    "upper": "ENDLESS WELL",
+    "file": "endless_well.png",
+    "width": 2396,
+    "height": 256
+  },
+  "ocean": {
+    "name": "Ocean",
+    "upper": "OCEAN",
+    "file": "ocean.png",
+    "width": 1140,
+    "height": 256
+  },
+  "aoles_last_wish": {
+    "name": "Aole's Last Wish",
+    "upper": "AOLE'S LAST WISH",
+    "file": "aoles_last_wish.png",
+    "width": 2953,
+    "height": 256
+  },
+  "curse_of_the_night": {
+    "name": "Curse of the Night",
+    "upper": "CURSE OF THE NIGHT",
+    "file": "curse_of_the_night.png",
+    "width": 3428,
+    "height": 256
+  },
+  "stoke_the_fire": {
+    "name": "Stoke the Fire",
+    "upper": "STOKE THE FIRE",
+    "file": "stoke_the_fire.png",
+    "width": 2632,
+    "height": 256
+  },
+  "ludwigs_passion": {
+    "name": "Ludwig's Passion",
+    "upper": "LUDWIG'S PASSION",
+    "file": "ludwigs_passion.png",
+    "width": 3011,
+    "height": 256
+  },
+  "thunderstorm": {
+    "name": "Thunderstorm",
+    "upper": "THUNDERSTORM",
+    "file": "thunderstorm.png",
+    "width": 2738,
+    "height": 256
+  },
+  "adams_awakening": {
+    "name": "Adam's Awakening",
+    "upper": "ADAM'S AWAKENING",
+    "file": "adams_awakening.png",
+    "width": 3302,
+    "height": 256
+  },
+  "all_out": {
+    "name": "All-Out",
+    "upper": "ALL-OUT",
+    "file": "all_out.png",
+    "width": 1467,
+    "height": 256
+  },
+  "burn_them_all": {
+    "name": "Burn Them All",
+    "upper": "BURN THEM ALL",
+    "file": "burn_them_all.png",
+    "width": 2652,
+    "height": 256
+  },
+  "primitive_engine": {
+    "name": "Primitive Engine",
+    "upper": "PRIMITIVE ENGINE",
+    "file": "primitive_engine.png",
+    "width": 2978,
+    "height": 256
+  },
+  "stick_and_carrot": {
+    "name": "Stick and Carrot",
+    "upper": "STICK AND CARROT",
+    "file": "stick_and_carrot.png",
+    "width": 3224,
+    "height": 256
+  },
+  "flame_of_vengeance": {
+    "name": "Crown of Thorns",
+    "upper": "CROWN OF THORNS",
+    "file": "flame_of_vengeance.png",
+    "width": 3140,
+    "height": 256
+  },
+  "implosion": {
+    "name": "Implosion",
+    "upper": "IMPLOSION",
+    "file": "implosion.png",
+    "width": 1830,
+    "height": 256
+  },
+  "desperate_drop": {
+    "name": "Cleansing Flame",
+    "upper": "CLEANSING FLAME",
+    "file": "desperate_drop.png",
+    "width": 3069,
+    "height": 256
+  },
+  "fervor_of_the_first_apostle": {
+    "name": "Fervor of the First Apostle",
+    "upper": "FERVOR OF THE FIRST APOSTLE",
+    "file": "fervor_of_the_first_apostle.png",
+    "width": 5229,
+    "height": 256
+  },
+  "gaze_of_the_princess": {
+    "name": "Gaze of the Princess",
+    "upper": "GAZE OF THE PRINCESS",
+    "file": "gaze_of_the_princess.png",
+    "width": 3840,
+    "height": 256
+  },
+  "carrot_and_stick": {
+    "name": "Carrot and Stick",
+    "upper": "CARROT AND STICK",
+    "file": "carrot_and_stick.png",
+    "width": 3224,
+    "height": 256
+  }
+}

@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_all
 
-datas = [('D:/GitHub Projects/02_studio/SpellCardStudio/web', 'web')]
+datas = [('web', 'web')]
 binaries = []
 hiddenimports = ['openpyxl', 'PIL']
 tmp_ret = collect_all('webview')
@@ -13,7 +13,7 @@ datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
 
 a = Analysis(
-    ['D:/GitHub Projects/02_studio/SpellCardStudio/main.py'],
+    ['main.py'],
     pathex=[],
     binaries=binaries,
     datas=datas,
@@ -46,5 +46,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=['D:/GitHub Projects/02_studio/SpellCardStudio/spellcardstudio.ico'],
+    icon=['spellcardstudio.ico'],
 )

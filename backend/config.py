@@ -12,6 +12,8 @@ else:
     APP_ROOT = Path(__file__).resolve().parent.parent
     WEB_DIR = APP_ROOT / "web"
 DATA_DIR = APP_ROOT / "data"
+ASSETS_DIR = APP_ROOT / "assets"
+DEFAULT_STATE_FILE = ASSETS_DIR / "default_state.json"
 STATE_FILE = DATA_DIR / "studio_state.json"
 THUMB_CACHE_DIR = DATA_DIR / "thumb_cache"
 TRIM_CACHE_DIR = DATA_DIR / "trim_cache"
@@ -21,10 +23,10 @@ UPLOADS_DIR = DATA_DIR / "uploads"
 DEFAULT_PORT = 7755
 
 DEFAULT_PATHS = {
-    "spells_xlsx": r"D:\GitHub Projects\03_games\Behind The Curtain\docs\spells_4slots.xlsx",
-    "workplace_dir": r"D:\GitHub Projects\03_games\Behind The Curtain\assets\Workplace",
-    "fonts_dir": r"D:\GitHub Projects\03_games\Behind The Curtain\assets\Global\Fonts",
-    "export_dir": r"D:\GitHub Projects\03_games\Behind The Curtain\assets\Workplace\exported_cards",
+    "spells_xlsx": str(ASSETS_DIR / "spells_4slots.xlsx"),
+    "workplace_dir": str(ASSETS_DIR / "workplace"),
+    "fonts_dir": str(ASSETS_DIR / "fonts"),
+    "export_dir": str(DATA_DIR / "exported_cards"),
 }
 
 

@@ -147,23 +147,32 @@ def parse_spell_stats(effect: str, category: str) -> Dict[str, Any]:
     }
 
 
+def _scan_art_v3_map(workplace_dir: Path) -> Dict[str, str]:
+    out: Dict[str, str] = {}
+    d = workplace_dir / "spell_art" / "src_art" / "Spell art V3"
+    if d.is_dir():
+        for p in sorted(d.glob("*.png")):
+            out[_norm_key(p.stem)] = "/api/asset/workplace/" + quote("spell_art/src_art/Spell art V3/" + p.name)
+    return out
+
+
 def _scan_art_map(workplace_dir: Path, uploads_dir: Optional[Path] = None) -> Tuple[Dict[str, str], Dict[str, str]]:
     art_map: Dict[str, str] = {}
     bg_map: Dict[str, str] = {}
 
-    art_dir = workplace_dir / "spell_art" / "src_art" / "Spell art"
-    if art_dir.is_dir():
-        for p in sorted(art_dir.glob("*.png")):
-            rel = "spell_art/src_art/Spell art/" + p.name
+    simple_bg_dir = workplace_dir / "spell_bg_simple"
+    if simple_bg_dir.is_dir():
+        for p in sorted(simple_bg_dir.glob("*.png")):
+            rel = "spell_bg_simple/" + p.name
             url = "/api/asset/workplace/" + quote(rel)
-            art_map[_norm_key(p.stem)] = url
+            bg_map[_norm_key(p.stem)] = url
 
     bg_dir = workplace_dir / "spell_art" / "src_bg" / "Spell bg"
     if bg_dir.is_dir():
         for p in sorted(bg_dir.glob("*.png")):
             rel = "spell_art/src_bg/Spell bg/" + p.name
             url = "/api/asset/workplace/" + quote(rel)
-            bg_map[_norm_key(p.stem)] = url
+            bg_map.setdefault(_norm_key(p.stem), url)
 
     if uploads_dir is not None:
         up_art = uploads_dir / "art"
@@ -211,6 +220,7 @@ def load_spells(xlsx_path: str | Path, workplace_dir: str | Path, uploads_dir: O
         return None
 
     art_map, bg_map = _scan_art_map(wp, up)
+    art_v3_map = _scan_art_v3_map(wp)
     is_four_slot = ("Slot 1 (Combat 1)" in col_idx) or ("Slot 1" in col_idx)
     spells: List[Dict[str, Any]] = []
 
@@ -286,7 +296,8 @@ def load_spells(xlsx_path: str | Path, workplace_dir: str | Path, uploads_dir: O
         k_name = _norm_key(name)
         k_id = _norm_key(spell_id)
         alias_key = _DEMO_ART_ALIASES.get(spell_id, "")
-        matched_art = art_map.get(k_name) or art_map.get(k_id) or (art_map.get(alias_key, "") if alias_key else "")
+        matched_art_v3 = art_v3_map.get(k_name) or art_v3_map.get(k_id) or ""
+        matched_art = matched_art_v3 or art_map.get(k_name) or art_map.get(k_id) or (art_map.get(alias_key, "") if alias_key else "")
         matched_bg = bg_map.get(k_name) or bg_map.get(k_id) or (bg_map.get(alias_key, "") if alias_key else "")
 
         spells.append(
@@ -318,6 +329,7 @@ def load_spells(xlsx_path: str | Path, workplace_dir: str | Path, uploads_dir: O
                 "chargeValue": chg_val,
                 "tubeMode": tube_mode,
                 "matchedArt": matched_art,
+                "matchedArtV3": matched_art_v3,
                 "matchedBg": matched_bg,
             }
         )

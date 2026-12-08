@@ -37,6 +37,10 @@ const KEYWORD_COLORS = {
   execute: "#ff5959",
   "self-replace": "#f2d980",
   extension: "#f2d980",
+  fire: "#ff7849",
+  water: "#6bb4ff",
+  air: "#5ce0b8",
+  wind: "#5ce0b8",
 };
 
 const KEYWORD_RE = new RegExp(
@@ -363,8 +367,9 @@ export class CardRenderer {
     return out;
   }
 
-  resolveArtAndBgUrls(spell, assets, forExport = false) {
-    let artUrl = spell.customArt || spell.matchedArt || "";
+  resolveArtAndBgUrls(spell, assets, forExport = false, cfg = null) {
+    const useV3 = (cfg?.art?.artSet ?? "v3") === "v3";
+    let artUrl = spell.customArt || (useV3 && spell.matchedArtV3) || spell.matchedArt || "";
     let bgUrl = spell.customBg || spell.matchedBg || "";
 
     if (artUrl && !artUrl.startsWith("/api/")) {
@@ -391,7 +396,7 @@ export class CardRenderer {
     const descBg = this.resolveDescBgAsset(cfg, spell, assets, forExport);
     if (descBg) urls.push(forExport ? descBg.exportUrl : descBg.url);
 
-    const { artUrl, bgUrl } = this.resolveArtAndBgUrls(spell, assets, forExport);
+    const { artUrl, bgUrl } = this.resolveArtAndBgUrls(spell, assets, forExport, cfg);
     if (artUrl) urls.push(artUrl);
     if (bgUrl) urls.push(bgUrl);
 
@@ -401,13 +406,14 @@ export class CardRenderer {
       if (oUrl) urls.push(oUrl);
     }
 
-    const iconTheme = cfg.stats?.iconTheme || "v2";
+    const iconTheme = cfg.stats?.iconTheme || "only_text";
+    const isOnlyText = iconTheme === "only_text";
     const catIconMap = {
       Offensive: "card_icons/v2/Icon Category Offensive.png",
       Defensive: "card_icons/v2/Icon Category Defensive.png",
       Utility: "card_icons/v2/Icon Category Utility.png",
     };
-    if (cfg.categoryBadge?.visible) {
+    if (!isOnlyText && cfg.categoryBadge?.visible) {
       urls.push(this.resolveIconUrl(catIconMap[spell.category] || catIconMap.Utility, assets, forExport, iconTheme));
     }
 
@@ -430,7 +436,7 @@ export class CardRenderer {
       }
     }
 
-    if (cfg.description?.visible !== false) {
+    if (cfg.description?.visible !== false && !isOnlyText) {
       const dCfg = cfg.description || {};
       const inlineMap = this._getInlineIconMap(dCfg.inlineIcons ?? "core");
       const rawDesc = dCfg.stripStatSentences && spell.cleanEffect != null ? spell.cleanEffect : spell.effect || "";
@@ -457,30 +463,32 @@ export class CardRenderer {
       }
     }
 
-    for (const { sCfg, valueStr, iconId } of this.resolveOrderedStatEntries(spell, cfg)) {
-      if (!sCfg || sCfg.visible === false) continue;
-      if (iconId) {
-        urls.push(this.resolveIconUrl(iconId, assets, forExport, iconTheme));
-      }
-      if (valueStr) {
-        const setId = sCfg.numberSet || cfg.stats?.numberSet || "font";
-        const numSet = this.resolveNumberSet(setId, assets);
-        if (numSet) {
-          for (const ch of valueStr) {
-            const dUrl = this.resolveDigitUrl(ch, numSet, forExport);
-            if (dUrl) urls.push(dUrl);
+    if (!isOnlyText) {
+      for (const { sCfg, valueStr, iconId } of this.resolveOrderedStatEntries(spell, cfg)) {
+        if (!sCfg || sCfg.visible === false) continue;
+        if (iconId) {
+          urls.push(this.resolveIconUrl(iconId, assets, forExport, iconTheme));
+        }
+        if (valueStr) {
+          const setId = sCfg.numberSet || cfg.stats?.numberSet || "font";
+          const numSet = this.resolveNumberSet(setId, assets);
+          if (numSet) {
+            for (const ch of valueStr) {
+              const dUrl = this.resolveDigitUrl(ch, numSet, forExport);
+              if (dUrl) urls.push(dUrl);
+            }
           }
         }
       }
-    }
-    if (Array.isArray(spell.extraStats)) {
-      const exNumSet = this.resolveNumberSet(cfg.stats?.numberSet || "font", assets);
-      for (const ex of spell.extraStats) {
-        if (ex.icon) urls.push(this.resolveIconUrl(ex.icon, assets, forExport, iconTheme));
-        if (exNumSet && ex.value) {
-          for (const ch of String(ex.value)) {
-            const dUrl = this.resolveDigitUrl(ch, exNumSet, forExport);
-            if (dUrl) urls.push(dUrl);
+      if (Array.isArray(spell.extraStats)) {
+        const exNumSet = this.resolveNumberSet(cfg.stats?.numberSet || "font", assets);
+        for (const ex of spell.extraStats) {
+          if (ex.icon) urls.push(this.resolveIconUrl(ex.icon, assets, forExport, iconTheme));
+          if (exNumSet && ex.value) {
+            for (const ch of String(ex.value)) {
+              const dUrl = this.resolveDigitUrl(ch, exNumSet, forExport);
+              if (dUrl) urls.push(dUrl);
+            }
           }
         }
       }
@@ -545,7 +553,7 @@ export class CardRenderer {
     };
 
     // 1. ART WINDOW BACKGROUND
-    const { artUrl, bgUrl } = this.resolveArtAndBgUrls(spell, assets, forExport);
+    const { artUrl, bgUrl } = this.resolveArtAndBgUrls(spell, assets, forExport, cfg);
     const bgImg = bgUrl ? this.getImage(bgUrl) : null;
     const artClip = meta.hasDivider ? artWin : fullInner;
 
@@ -659,7 +667,8 @@ export class CardRenderer {
       ctx.restore();
     }
 
-    const iconTheme = cfg.stats?.iconTheme || "v2";
+    const iconTheme = cfg.stats?.iconTheme || "only_text";
+    const isOnlyText = iconTheme === "only_text";
 
     // 5. ELEMENT ORBS
     if (cfg.orbs?.visible !== false) {
@@ -704,7 +713,7 @@ export class CardRenderer {
     }
 
     // 6. OPTIONAL CATEGORY BADGE
-    if (cfg.categoryBadge?.visible) {
+    if (!isOnlyText && cfg.categoryBadge?.visible) {
       const catIconMap = {
         Offensive: "card_icons/v2/Icon Category Offensive.png",
         Defensive: "card_icons/v2/Icon Category Defensive.png",
@@ -852,11 +861,28 @@ export class CardRenderer {
     if (cfg.description?.visible !== false) {
       const dCfg = cfg.description;
       const isDescCentered = Boolean(dCfg.center);
-      const dx = (isDescCentered ? CARD_W * 0.5 : Number(dCfg.x ?? 435)) + frameShiftX;
-      const dy = Number(dCfg.y ?? 808);
-      const dw = Number(dCfg.width ?? 390);
-      const dh = Number(dCfg.height ?? 110);
-      const effectiveDCfg = isDescCentered ? { ...dCfg, align: "center" } : dCfg;
+      let dx = (isDescCentered ? CARD_W * 0.5 : Number(dCfg.x ?? 435)) + frameShiftX;
+      let dy = Number(dCfg.y ?? 808);
+      let dw = Number(dCfg.width ?? 390);
+      let dh = Number(dCfg.height ?? 110);
+
+      if (
+        isOnlyText &&
+        meta.hasDivider &&
+        (dy === 842 || dy === 808) &&
+        dw <= 420 &&
+        dh <= 120
+      ) {
+        dx = isDescCentered ? CARD_W * 0.5 + frameShiftX : descWin.x + descWin.w * 0.5;
+        dy = Math.round(descWin.y + descWin.h * 0.5);
+        dw = Math.round(Math.min(descWin.w - 56, 580));
+        dh = Math.round(Math.max(120, descWin.h - 24));
+      }
+
+      const effectiveDCfg = {
+        ...(isDescCentered ? { ...dCfg, align: "center" } : dCfg),
+        ...(isOnlyText ? { inlineIcons: "off", inlineNumbers: "off", tintNumbersLikeOld: true } : {}),
+      };
 
       if (Number(dCfg.boxBgOpacity || 0) > 0) {
         ctx.save();
@@ -866,36 +892,42 @@ export class CardRenderer {
         ctx.restore();
       }
 
-      const rawDesc = dCfg.stripStatSentences && spell.cleanEffect != null ? spell.cleanEffect : spell.effect || "";
+      const rawDesc = isOnlyText
+        ? spell.effect || spell.cleanEffect || ""
+        : dCfg.stripStatSentences && spell.cleanEffect != null
+        ? spell.cleanEffect
+        : spell.effect || "";
       const descText = dCfg.uppercase ? rawDesc.toUpperCase() : rawDesc;
       this._drawDescriptionBlock(ctx, descText, dx, dy, dw, dh, effectiveDCfg, assets, iconTheme, forExport, cfg.stats);
       hitRects.description = { x: dx - dw * 0.5, y: dy - dh * 0.5, w: dw, h: dh, label: "Description" };
     }
 
     // 9. STAT BADGES (2 separate groups: Combat compacted in slot1..slot3, Meta fixed at slot4, plus extraStats)
-    for (const { slot, label, sCfg, valueStr, iconId } of this.resolveOrderedStatEntries(spell, cfg)) {
-      if (!sCfg || sCfg.visible === false) continue;
-      if (!valueStr && !iconId) continue;
+    if (!isOnlyText) {
+      for (const { slot, label, sCfg, valueStr, iconId } of this.resolveOrderedStatEntries(spell, cfg)) {
+        if (!sCfg || sCfg.visible === false) continue;
+        if (!valueStr && !iconId) continue;
 
-      const shiftedCfg = { ...sCfg, x: Number(sCfg.x ?? 95) + frameShiftX };
-      const rect = this._drawStatBadge(ctx, shiftedCfg, cfg.stats, valueStr, iconId, assets, forExport, iconTheme);
-      if (rect) {
-        hitRects[`stats.${slot}`] = { ...rect, label };
+        const shiftedCfg = { ...sCfg, x: Number(sCfg.x ?? 95) + frameShiftX };
+        const rect = this._drawStatBadge(ctx, shiftedCfg, cfg.stats, valueStr, iconId, assets, forExport, iconTheme);
+        if (rect) {
+          hitRects[`stats.${slot}`] = { ...rect, label };
+        }
       }
-    }
 
-    if (Array.isArray(spell.extraStats)) {
-      for (const ex of spell.extraStats) {
-        if (!ex.value && !ex.icon) continue;
-        const sCfg = {
-          x: Number(ex.x ?? 325) + frameShiftX,
-          y: Number(ex.y ?? 892),
-          iconSize: Number(ex.iconSize ?? 46),
-          fontSize: Number(ex.fontSize ?? 38),
-          gap: Number(ex.gap ?? 8),
-          layout: "icon-left",
-        };
-        this._drawStatBadge(ctx, sCfg, cfg.stats, String(ex.value || ""), ex.icon || "", assets, forExport, iconTheme);
+      if (Array.isArray(spell.extraStats)) {
+        for (const ex of spell.extraStats) {
+          if (!ex.value && !ex.icon) continue;
+          const sCfg = {
+            x: Number(ex.x ?? 325) + frameShiftX,
+            y: Number(ex.y ?? 892),
+            iconSize: Number(ex.iconSize ?? 46),
+            fontSize: Number(ex.fontSize ?? 38),
+            gap: Number(ex.gap ?? 8),
+            layout: "icon-left",
+          };
+          this._drawStatBadge(ctx, sCfg, cfg.stats, String(ex.value || ""), ex.icon || "", assets, forExport, iconTheme);
+        }
       }
     }
 
@@ -1171,11 +1203,26 @@ export class CardRenderer {
     const descNumSet = inlineNumMode !== "off" ? this.resolveNumberSet(descSetId, assets) : null;
     const numScale = Number(dCfg.inlineNumberScale ?? 1.15);
 
-    const visualWords = text
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((w) => this._tokenizeWord(w, highlight, defaultColor, inlineMap, assets, iconTheme, forExport, descNumSet));
+    const rawWords = text.trim().split(/\s+/).filter(Boolean);
+    const cleanKw = (w) => String(w || "").replace(/^[^a-zA-Z0-9-]+|[^a-zA-Z0-9-]+$/g, "").toLowerCase();
+    const tintNumbersLikeOld = Boolean(dCfg.tintNumbersLikeOld && highlight);
+
+    const visualWords = rawWords.map((w, idx) => {
+      if (tintNumbersLikeOld) {
+        const nm = /^([(]?)([+\-×]?\d+%?)([.,;:!?)]*)$/.exec(w);
+        if (nm) {
+          const nextCol = KEYWORD_COLORS[cleanKw(rawWords[idx + 1])];
+          const prevCol = KEYWORD_COLORS[cleanKw(rawWords[idx - 1])];
+          const numColor = nextCol || prevCol || "#FFE066";
+          const toks = [];
+          if (nm[1]) toks.push({ type: "text", text: nm[1], color: defaultColor });
+          toks.push({ type: "text", text: nm[2], color: numColor });
+          if (nm[3]) toks.push({ type: "text", text: nm[3], color: defaultColor });
+          return toks;
+        }
+      }
+      return this._tokenizeWord(w, highlight, defaultColor, inlineMap, assets, iconTheme, forExport, descNumSet);
+    });
 
     const measureToken = (tok, fontPx) => {
       if (tok.type === "icon") {

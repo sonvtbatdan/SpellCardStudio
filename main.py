@@ -61,14 +61,34 @@ def run() -> None:
     parser.add_argument("--browser", action="store_true", help="Open in default web browser instead of pywebview")
     args = parser.parse_args()
 
-    try:
-        server, actual_port = create_server("127.0.0.1", args.port)
-    except OSError:
-        if not args.server_only and _is_own_server_running(args.port):
-            server = None
-            actual_port = args.port
-        else:
-            server, actual_port = create_server("127.0.0.1", 0)
+    if args.server_only and _is_own_server_running(args.port):
+        return
+
+    server = None
+    actual_port = args.port
+    last_err: OSError | None = None
+    for attempt in range(10):
+        try:
+            server, actual_port = create_server("127.0.0.1", args.port)
+            last_err = None
+            break
+        except OSError as exc:
+            last_err = exc
+            if _is_own_server_running(args.port):
+                if args.server_only:
+                    return
+                server = None
+                actual_port = args.port
+                last_err = None
+                break
+            if attempt < 9:
+                time.sleep(0.3)
+
+    if last_err is not None:
+        if args.server_only:
+            print(f"[SpellCardStudio] Port {args.port} busy in --server-only mode: {last_err}")
+            sys.exit(1)
+        server, actual_port = create_server("127.0.0.1", 0)
 
     url = f"http://127.0.0.1:{actual_port}"
 

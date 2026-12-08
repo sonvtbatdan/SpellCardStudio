@@ -70,7 +70,14 @@ def build_bootstrap_payload() -> Dict[str, Any]:
     }
 
 
+class StudioHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+    request_queue_size = 64
+
+
 class StudioHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
     server_version = "SpellCardStudio/1.0"
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
@@ -78,23 +85,29 @@ class StudioHandler(BaseHTTPRequestHandler):
 
     def _send_json(self, code: int, payload: Any) -> None:
         raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(raw)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(raw)
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(raw)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
 
     def _send_bytes(self, code: int, data: bytes, content_type: str, cache_sec: int = 0) -> None:
-        self.send_response(code)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(data)))
-        if cache_sec > 0:
-            self.send_header("Cache-Control", f"public, max-age={cache_sec}")
-        else:
-            self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(data)))
+            if cache_sec > 0:
+                self.send_header("Cache-Control", f"public, max-age={cache_sec}")
+            else:
+                self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass
 
     def _read_json_body(self) -> Dict[str, Any]:
         length = int(self.headers.get("Content-Length", "0") or 0)
@@ -294,5 +307,5 @@ class StudioHandler(BaseHTTPRequestHandler):
 
 def create_server(host: str = "127.0.0.1", port: int = DEFAULT_PORT) -> Tuple[ThreadingHTTPServer, int]:
     ensure_dirs()
-    server = ThreadingHTTPServer((host, port), StudioHandler)
+    server = StudioHTTPServer((host, port), StudioHandler)
     return server, server.server_port

@@ -292,53 +292,7 @@ def build_assets_catalog(workplace_dir: str | Path, fonts_dir: str | Path, uploa
                         "meta": meta,
                     })
 
-        plain_candidates = [
-            ("cards_test/final/Frame Common.png", "Frame Common", 0),
-            ("cards_test/final/Frame Rare.png", "Frame Rare", 0),
-            ("cards_test/final/Frame Legendary.png", "Frame Legendary", 0),
-            ("Brass Frame.png", "Brass Frame (No Divider)", 0),
-            ("Frame Set Fire to the Rain.png", "Frame Set Fire to the Rain", 3),
-            ("Frame Glass Half Full.png", "Frame Glass Half Full", 3),
-        ]
-        for rel, label, sockets in plain_candidates:
-            fpath = wp / rel
-            if fpath.is_file():
-                meta = measure_frame_metrics(fpath)
-                if rel in FULL_BLEED_FRAMES:
-                    meta = {**meta, "hasDivider": False, "artWindow": {"x0": 0.045, "y0": 0.04, "x1": 0.955, "y1": 0.96}}
-                frames["plain"].append({
-                    "id": re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_"),
-                    "name": label,
-                    "family": "plain",
-                    "sockets": sockets,
-                    "rel": rel,
-                    "url": "/api/asset/workplace/" + quote(rel) + "?trim=1&max=1000",
-                    "exportUrl": "/api/asset/workplace/" + quote(rel) + "?trim=1",
-                    "thumbUrl": "/api/asset/workplace/" + quote(rel) + "?trim=1&thumb=180",
-                    "meta": meta,
-                })
-
-        tube_dir = wp / "tube_frames"
-        if tube_dir.is_dir():
-            for family, prefix in (("wood", "Wood Frame "), ("iron", "Iron Frame "), ("brass", "Brass Frame ")):
-                for idx in range(1, 6):
-                    for mode_label, mode_key in (("Durability", "durability"), ("Charge", "charge"), ("Both", "both")):
-                        fpath = tube_dir / f"{prefix}{idx} {mode_label}.png"
-                        if fpath.is_file():
-                            meta = measure_frame_metrics(fpath)
-                            rel = f"tube_frames/{fpath.name}"
-                            frames["tube"].append({
-                                "id": f"{family}_{idx}_{mode_key}",
-                                "name": fpath.stem,
-                                "family": family,
-                                "sockets": idx,
-                                "tubeMode": mode_key,
-                                "rel": rel,
-                                "url": "/api/asset/workplace/" + quote(rel) + "?trim=1&max=1000",
-                                "exportUrl": "/api/asset/workplace/" + quote(rel) + "?trim=1",
-                                "thumbUrl": "/api/asset/workplace/" + quote(rel) + "?trim=1&thumb=180",
-                                "meta": meta,
-                            })
+        # Chỉ sử dụng bộ khung preset Wood / Iron / Brass (1–5 ngọc)
 
     up_frames = up / "frames"
     if up_frames.is_dir():
@@ -380,9 +334,24 @@ def build_assets_catalog(workplace_dir: str | Path, fonts_dir: str | Path, uploa
             })
 
     spell_bgs: List[Dict[str, Any]] = []
+    seen_bg_names = set()
+    simple_bg_dir = wp / "spell_bg_simple"
+    if simple_bg_dir.is_dir():
+        for p in sorted(simple_bg_dir.glob("*.png")):
+            rel = "spell_bg_simple/" + p.name
+            seen_bg_names.add(p.name.lower())
+            spell_bgs.append({
+                "id": rel,
+                "name": _friendly_name(p.stem),
+                "url": "/api/asset/workplace/" + quote(rel) + "?max=1000",
+                "exportUrl": "/api/asset/workplace/" + quote(rel),
+                "thumbUrl": "/api/asset/workplace/" + quote(rel) + "?thumb=160",
+            })
     bg_dir = wp / "spell_art" / "src_bg" / "Spell bg"
     if bg_dir.is_dir():
         for p in sorted(bg_dir.glob("*.png")):
+            if p.name.lower() in seen_bg_names:
+                continue
             rel = "spell_art/src_bg/Spell bg/" + p.name
             spell_bgs.append({
                 "id": rel,
@@ -402,13 +371,13 @@ def build_assets_catalog(workplace_dir: str | Path, fonts_dir: str | Path, uploa
             })
 
     spell_arts: List[Dict[str, Any]] = []
-    art_dir = wp / "spell_art" / "src_art" / "Spell art"
-    if art_dir.is_dir():
-        for p in sorted(art_dir.glob("*.png")):
-            rel = "spell_art/src_art/Spell art/" + p.name
+    art_v3_dir = wp / "spell_art" / "src_art" / "Spell art V3"
+    if art_v3_dir.is_dir():
+        for p in sorted(art_v3_dir.glob("*.png")):
+            rel = "spell_art/src_art/Spell art V3/" + p.name
             spell_arts.append({
                 "id": rel,
-                "name": _friendly_name(p.stem),
+                "name": _friendly_name(p.stem) + " (V3)",
                 "url": "/api/asset/workplace/" + quote(rel) + "?trim=1&max=900",
                 "exportUrl": "/api/asset/workplace/" + quote(rel) + "?trim=1",
                 "thumbUrl": "/api/asset/workplace/" + quote(rel) + "?trim=1&thumb=160",
@@ -458,49 +427,12 @@ def build_assets_catalog(workplace_dir: str | Path, fonts_dir: str | Path, uploa
         if "UNK" in orbs["elements"]:
             orbs["plainElements"].setdefault("UNK", orbs["elements"]["UNK"])
 
-    theme_labels = {
-        "v2": "Flat 2D (v2)",
-        "have": "Puppet Craft (have)",
-        "missing": "Keywords (missing)",
-    }
     icons: List[Dict[str, Any]] = []
-    icon_themes: List[Dict[str, Any]] = []
-    card_icons_root = wp / "card_icons"
-    discovered_groups: List[str] = []
-    if card_icons_root.is_dir():
-        preferred = ["v2", "have"]
-        subdirs = [
-            d.name
-            for d in sorted(card_icons_root.iterdir(), key=lambda x: x.name.lower())
-            if d.is_dir()
-            and not d.name.startswith((".", "_"))
-            and not d.name.endswith("_src")
-            and any(d.glob("*.png"))
-        ]
-        discovered_groups = [g for g in preferred if g in subdirs] + [
-            g for g in subdirs if g not in preferred
-        ]
-
-    for group in discovered_groups:
-        gdir = card_icons_root / group
-        pngs = sorted(gdir.glob("*.png"))
-        icon_themes.append({
-            "id": group,
-            "name": theme_labels.get(group, group.replace("_", " ").title()),
-            "count": len(pngs),
-        })
-        for p in pngs:
-            rel = f"card_icons/{group}/{p.name}"
-            icons.append({
-                "id": rel,
-                "name": _friendly_name(p.stem),
-                "filename": p.name,
-                "group": group,
-                "rel": rel,
-                "url": "/api/asset/workplace/" + quote(rel) + "?max=512",
-                "exportUrl": "/api/asset/workplace/" + quote(rel),
-                "thumbUrl": "/api/asset/workplace/" + quote(rel) + "?thumb=128",
-            })
+    icon_themes: List[Dict[str, Any]] = [{
+        "id": "only_text",
+        "name": "Only Text",
+        "count": 0,
+    }]
     if (up / "icons").is_dir():
         for p in sorted((up / "icons").glob("*.png")):
             rel = f"uploads/icons/{p.name}"
@@ -534,21 +466,11 @@ def build_assets_catalog(workplace_dir: str | Path, fonts_dir: str | Path, uploa
 
     number_set_labels = {
         "wood_white": "Gỗ sơn trắng",
-        "wood_red": "Gỗ sơn đỏ",
-        "stone_iron": "Đá xám viền sắt",
     }
     number_sets: List[Dict[str, Any]] = []
     numbers_root = wp / "card_numbers"
     if numbers_root.is_dir():
-        pref_sets = ["wood_white", "wood_red", "stone_iron"]
-        subdirs = [
-            d.name
-            for d in sorted(numbers_root.iterdir(), key=lambda x: x.name.lower())
-            if d.is_dir()
-            and not d.name.startswith((".", "_"))
-            and any(d.glob("*.png"))
-        ]
-        ordered_sets = [s for s in pref_sets if s in subdirs] + [s for s in subdirs if s not in pref_sets]
+        ordered_sets = ["wood_white"] if (numbers_root / "wood_white").is_dir() else []
         for set_id in ordered_sets:
             sdir = numbers_root / set_id
             glyphs: Dict[str, Dict[str, str]] = {}
@@ -575,21 +497,11 @@ def build_assets_catalog(workplace_dir: str | Path, fonts_dir: str | Path, uploa
 
     letter_set_labels = {
         "wood_white": "Gỗ sơn trắng (Plate)",
-        "wood_red": "Gỗ sơn đỏ (Plate)",
-        "stone_iron": "Đá xám viền sắt (Plate)",
     }
     letter_sets: List[Dict[str, Any]] = []
     letters_root = wp / "card_letters"
     if letters_root.is_dir():
-        pref_sets = ["wood_white", "wood_red", "stone_iron"]
-        subdirs = [
-            d.name
-            for d in sorted(letters_root.iterdir(), key=lambda x: x.name.lower())
-            if d.is_dir()
-            and not d.name.startswith((".", "_"))
-            and any(d.glob("*.png"))
-        ]
-        ordered_sets = [s for s in pref_sets if s in subdirs] + [s for s in subdirs if s not in pref_sets]
+        ordered_sets = ["wood_white"] if (letters_root / "wood_white").is_dir() else []
         for set_id in ordered_sets:
             sdir = letters_root / set_id
             glyphs: Dict[str, Dict[str, str]] = {}
@@ -615,15 +527,7 @@ def build_assets_catalog(workplace_dir: str | Path, fonts_dir: str | Path, uploa
     card_title_sets: List[Dict[str, Any]] = []
     titles_root = wp / "card_titles"
     if titles_root.is_dir():
-        pref_sets = ["wood_white", "wood_red", "stone_iron"]
-        subdirs = [
-            d.name
-            for d in sorted(titles_root.iterdir(), key=lambda x: x.name.lower())
-            if d.is_dir()
-            and not d.name.startswith((".", "_"))
-            and any(d.glob("*.png"))
-        ]
-        ordered_sets = [s for s in pref_sets if s in subdirs] + [s for s in subdirs if s not in pref_sets]
+        ordered_sets = ["wood_white"] if (titles_root / "wood_white").is_dir() else []
         for set_id in ordered_sets:
             sdir = titles_root / set_id
             titles: Dict[str, Dict[str, str]] = {}

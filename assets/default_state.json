@@ -1,0 +1,1164 @@
+{
+  "version": 1,
+  "paths": {},
+  "globalConfig": {
+    "frames": {
+      "Common": {
+        "family": "wood",
+        "autoSockets": true,
+        "fixedSockets": 3,
+        "customFile": ""
+      },
+      "Rare": {
+        "family": "iron",
+        "autoSockets": true,
+        "fixedSockets": 3,
+        "customFile": ""
+      },
+      "Legendary": {
+        "family": "brass",
+        "autoSockets": true,
+        "fixedSockets": 3,
+        "customFile": ""
+      },
+      "Unique": {
+        "family": "brass",
+        "autoSockets": true,
+        "fixedSockets": 3,
+        "customFile": ""
+      },
+      "autoTubes": false,
+      "tubeModeOverride": "auto",
+      "scale": 1,
+      "shadow": 18
+    },
+    "descBg": {
+      "Offensive": "Description BG Red.png",
+      "Defensive": "Description BG Blue.png",
+      "Utility": "Description BG Grey.png",
+      "customFile": "",
+      "useColor": false,
+      "color": "#1a2636",
+      "opacity": 1,
+      "brightness": 0.92,
+      "vignette": 0.35,
+      "clipPadding": 4
+    },
+    "art": {
+      "artSet": "v3",
+      "x": 375,
+      "y": 413,
+      "scale": 0.77,
+      "rotation": 0,
+      "shadow": 18,
+      "bgBrightness": 0.95,
+      "bgZoom": 1,
+      "bgOffsetX": 0,
+      "bgOffsetY": 0,
+      "showFallbackBg": true
+    },
+    "orbs": {
+      "visible": true,
+      "x": 375,
+      "y": 87,
+      "size": 95,
+      "gap": 20,
+      "shadow": 8,
+      "style": "plain"
+    },
+    "categoryBadge": {
+      "visible": false,
+      "x": 105,
+      "y": 150,
+      "size": 62,
+      "shadow": 8
+    },
+    "name": {
+      "visible": true,
+      "center": true,
+      "letterSet": "wood_white",
+      "letterGap": -2,
+      "x": 375,
+      "y": 744,
+      "maxWidth": 590,
+      "fontFamily": "SFUFuturaExtraBold",
+      "fontSize": 34,
+      "autoShrink": true,
+      "minFontSize": 20,
+      "uppercase": true,
+      "letterSpacing": 1,
+      "align": "center",
+      "color": "#FFFFFF",
+      "strokeWidth": 4,
+      "strokeColor": "#14100d",
+      "shadowBlur": 6,
+      "plaqueStyle": "none",
+      "plaqueWidth": 540,
+      "plaqueHeight": 54,
+      "plaqueY": 678,
+      "plaqueColor": "#5c3b21",
+      "plaqueBorderColor": "#a87a4a",
+      "plaqueOpacity": 0.92
+    },
+    "description": {
+      "visible": true,
+      "center": true,
+      "x": 435,
+      "y": 842,
+      "width": 390,
+      "height": 110,
+      "fontFamily": "SFUFuturaBold",
+      "fontSize": 24,
+      "autoFit": true,
+      "minFontSize": 15,
+      "lineHeight": 1.25,
+      "uppercase": true,
+      "align": "center",
+      "color": "#F6F1E6",
+      "strokeWidth": 3,
+      "strokeColor": "#14100d",
+      "shadowBlur": 4,
+      "highlightKeywords": true,
+      "stripStatSentences": true,
+      "inlineIcons": "core",
+      "inlineIconScale": 1.18,
+      "inlineNumbers": "off",
+      "inlineNumberScale": 1.15,
+      "boxBgOpacity": 0
+    },
+    "stats": {
+      "iconTheme": "only_text",
+      "numberSet": "wood_white",
+      "numberGap": -2,
+      "fontFamily": "SFUFuturaExtraBold",
+      "color": "#FFFFFF",
+      "strokeWidth": 4,
+      "strokeColor": "#14100d",
+      "shadowBlur": 5,
+      "metallicStyle": false,
+      "slot1": {
+        "visible": true,
+        "x": 90,
+        "y": 925,
+        "iconSize": 62,
+        "fontSize": 52,
+        "gap": 6,
+        "layout": "icon-left",
+        "numberSet": "",
+        "customIcon": ""
+      },
+      "slot2": {
+        "visible": true,
+        "x": 245,
+        "y": 925,
+        "iconSize": 62,
+        "fontSize": 52,
+        "gap": 6,
+        "layout": "icon-left",
+        "numberSet": "",
+        "customIcon": ""
+      },
+      "slot3": {
+        "visible": true,
+        "x": 405,
+        "y": 925,
+        "iconSize": 62,
+        "fontSize": 52,
+        "gap": 6,
+        "layout": "icon-left",
+        "numberSet": "",
+        "customIcon": ""
+      },
+      "slot4": {
+        "visible": true,
+        "x": 581,
+        "y": 904,
+        "iconSize": 62,
+        "fontSize": 52,
+        "gap": 6,
+        "layout": "icon-left",
+        "numberSet": "",
+        "customIcon": ""
+      }
+    }
+  },
+  "cardOverrides": {
+    "spark": {
+      "name": {
+        "x": 368
+      },
+      "stats": {
+        "fontFamily": "icielCadena"
+      },
+      "description": {
+        "x": 369
+      },
+      "categoryBadge": {
+        "x": 194,
+        "visible": false
+      }
+    },
+    "a_daughters_secret": {
+      "description": {
+        "x": 368
+      }
+    },
+    "paper_cut": {
+      "name": {
+        "x": 365
+      },
+      "stats": {
+        "slot1": {
+          "x": 41,
+          "y": 152,
+          "iconSize": 99,
+          "fontSize": 82
+        },
+        "slot2": {
+          "x": 43,
+          "y": 827
+        },
+        "slot4": {
+          "x": 45,
+          "y": 926
+        }
+      }
+    },
+    "adams_resolve": {
+      "description": {
+        "x": 375
+      }
+    },
+    "sharp_wind": {
+      "name": {
+        "x": 380
+      },
+      "description": {
+        "x": 374
+      },
+      "stats": {
+        "slot2": {
+          "x": 368
+        }
+      }
+    },
+    "adams_finger": {
+      "description": {
+        "x": 364,
+        "y": 864
+      },
+      "name": {
+        "y": 737
+      }
+    },
+    "flicker": {
+      "description": {
+        "x": 374
+      }
+    },
+    "drop": {
+      "description": {
+        "x": 372
+      }
+    },
+    "glass_half_full": {
+      "description": {
+        "x": 373
+      }
+    },
+    "aoles_magic": {
+      "orbs": {
+        "y": 84,
+        "size": 100,
+        "x": 374,
+        "gap": -1
+      }
+    },
+    "insight_of_the_pianist": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      }
+    },
+    "tail_wind": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      }
+    },
+    "energize": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      }
+    },
+    "heat_wave": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      }
+    },
+    "freeze": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      }
+    },
+    "sea_sickness": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      }
+    },
+    "firelance": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      }
+    },
+    "warm_up": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      }
+    },
+    "whim_of_the_pianist": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      }
+    },
+    "adams_fist": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      }
+    },
+    "sadistic_nature": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      }
+    },
+    "steam_gun": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      }
+    },
+    "nilas_quickstep": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      }
+    },
+    "wave": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      },
+      "art": {
+        "scale": 1.05
+      }
+    },
+    "elizes_hesitation": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      },
+      "art": {
+        "scale": 0.65
+      }
+    },
+    "embracing_the_pain": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      },
+      "art": {
+        "scale": 0.73,
+        "y": 418
+      }
+    },
+    "smoke_screen": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      }
+    },
+    "full_glass": {
+      "orbs": {
+        "x": 374,
+        "size": 100,
+        "y": 84,
+        "gap": -1
+      }
+    },
+    "bite": {
+      "name": {
+        "y": 737
+      },
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "flagellum_of_the_first_apostle": {
+      "art": {
+        "x": 378,
+        "y": 410
+      },
+      "orbs": {
+        "y": 84,
+        "size": 95,
+        "gap": 2,
+        "x": 375,
+        "visible": true
+      }
+    },
+    "forest_fire": {
+      "orbs": {
+        "y": 84,
+        "x": 375,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "heat_center": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "backdraft": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "gone_like_the_wind": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "thousand_cuts": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "focus_fire": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "snuffing_the_candle": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "refreshing_wind": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "a_brothers_cleverness": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "a_brothers_cluelessness": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "circle_of_life": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "aoles_grace": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "cold_feet": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "heed_my_call": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "moth_to_flame": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "still_lake": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "stream": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "toxic_wind": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "updraft": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "ludwigs_inspiration": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "pressure_cooker": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "chosen_one": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "alchemy": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "fire_storm": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "sun_burn": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "laser_beam": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "rain_of_pain": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "pyrophiliac": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "steam_engine": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "elemental_core": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "glass_cannon": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "geyser": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "might_of_the_first_apostle": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "hot_blood": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "hot_spring": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "hail": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "knivels_innocence": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "set_fire_to_the_rain": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "mist": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "nilas_blades": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "heat_armor": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "random_things_go": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "alcohol": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "over_exertion": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "cyclone": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "iron_maiden": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "rain": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "borrowed_warmth": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "water_gun": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "endless_well": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    },
+    "ocean": {
+      "orbs": {
+        "x": 375,
+        "y": 84,
+        "size": 95,
+        "gap": 2
+      }
+    }
+  },
+  "spellEdits": {
+    "air": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Air%20BG.png?max=1000"
+    },
+    "paper_cut": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Paper%20Cut%20BG.png?max=1000"
+    },
+    "sharp_wind": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Sharp%20Wind%20BG.png?max=1000"
+    },
+    "adams_finger": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Adam%27s%20Finger%20BG.png?max=1000"
+    },
+    "adams_resolve": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Adam%27s%20Resolve%20BG.png?max=1000"
+    },
+    "flicker": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Flicker%20BG.png?max=1000"
+    },
+    "spark": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Spark%20BG.png?max=1000"
+    },
+    "a_daughters_secret": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/A%20Daughter%27s%20Secret%20BG.png?max=1000"
+    },
+    "drop": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Drop%20BG.png?max=1000"
+    },
+    "glass_half_full": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Glass%20Half%20Full%20BG.png?max=1000"
+    },
+    "splash": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Splash%20BG.png?max=1000"
+    },
+    "aoles_magic": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Aole%27s%20Magic%20BG.png?max=1000"
+    },
+    "insight_of_the_pianist": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Insight%20of%20the%20Pianist%20BG.png?max=1000"
+    },
+    "tail_wind": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Tail%20Wind%20BG.png?max=1000"
+    },
+    "energize": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Energize%20BG.png?max=1000"
+    },
+    "heat_wave": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Heat%20Wave%20BG.png?max=1000"
+    },
+    "freeze": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Freeze%21%20BG.png?max=1000"
+    },
+    "sea_sickness": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Sea%20Sickness%20BG.png?max=1000"
+    },
+    "firelance": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Firelance%20BG.png?max=1000"
+    },
+    "warm_up": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Warm%20Up%20BG.png?max=1000"
+    },
+    "whim_of_the_pianist": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Whim%20of%20the%20Pianist%20BG.png?max=1000"
+    },
+    "adams_fist": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Adam%27s%20Fist%20BG.png?max=1000"
+    },
+    "sadistic_nature": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Sadistic%20Nature%20BG.png?max=1000"
+    },
+    "steam_gun": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Steam%20Gun%20BG.png?max=1000"
+    },
+    "nilas_quickstep": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Nila%27s%20Quickstep%20BG.png?max=1000"
+    },
+    "wave": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Wave%20BG.png?max=1000"
+    },
+    "elizes_hesitation": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Elize%27s%20Hesitation%20BG.png?max=1000"
+    },
+    "embracing_the_pain": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Hemomancy%20BG.png?max=1000"
+    },
+    "smoke_screen": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Smoke%20Screen%20BG.png?max=1000"
+    },
+    "full_glass": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Full%20Glass%20BG.png?max=1000"
+    },
+    "gone_like_the_wind": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Gone%20Like%20the%20Wind%20BG.png?max=1000"
+    },
+    "thousand_cuts": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Thousand%20Cuts%20BG.png?max=1000"
+    },
+    "focus_fire": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Focus%20Fire%20BG.png?max=1000"
+    },
+    "snuffing_the_candle": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Snuffing%20the%20Candle%20BG.png?max=1000"
+    },
+    "bite": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Bite%20BG.png?max=1000"
+    },
+    "refreshing_wind": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Refreshing%20Wind%20BG.png?max=1000"
+    },
+    "backdraft": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Backdraft%20BG.png?max=1000"
+    },
+    "heat_center": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Heat%20Center%20BG.png?max=1000"
+    },
+    "flagellum_of_the_first_apostle": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Flagellum%20of%20the%20First%20Apostle%20BG.png?max=1000"
+    },
+    "forest_fire": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Forest%20Fire%20BG.png?max=1000"
+    },
+    "a_brothers_cleverness": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/A%20Brother%27s%20Cleverness%20BG.png?max=1000"
+    },
+    "a_brothers_cluelessness": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/A%20Brother%27s%20Cluelessness%20BG.png?max=1000"
+    },
+    "circle_of_life": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Circle%20of%20Life%20BG.png?max=1000"
+    },
+    "aoles_grace": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Aole%27s%20Grace%20BG.png?max=1000"
+    },
+    "cold_feet": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Cold%20Feet%20BG.png?max=1000"
+    },
+    "heed_my_call": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Heed%20My%20Call%20BG.png?max=1000"
+    },
+    "moth_to_flame": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Moth%20to%20Flame%20BG.png?max=1000"
+    },
+    "still_lake": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Still%20Lake%20BG.png?max=1000"
+    },
+    "stream": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Stream%20BG.png?max=1000"
+    },
+    "toxic_wind": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Toxic%20Wind%20BG.png?max=1000"
+    },
+    "updraft": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Updraft%20BG.png?max=1000"
+    },
+    "ludwigs_inspiration": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Ludwig%27s%20Inspiration%20BG.png?max=1000"
+    },
+    "pressure_cooker": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Pressure%20Cooker%20BG.png?max=1000"
+    },
+    "chosen_one": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Chosen%20One%20BG.png?max=1000"
+    },
+    "alchemy": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Forgery%20BG.png?max=1000"
+    },
+    "fire_storm": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Fire%20Storm%20BG.png?max=1000"
+    },
+    "sun_burn": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Sun%20Burn%20BG.png?max=1000"
+    },
+    "laser_beam": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Laser%20Beam%20BG.png?max=1000"
+    },
+    "rain_of_pain": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Rain%20of%20Pain%20BG.png?max=1000"
+    },
+    "pyrophiliac": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Pyrophiliac%20BG.png?max=1000"
+    },
+    "steam_engine": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Steam%20Engine%20BG.png?max=1000"
+    },
+    "elemental_core": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Elemental%20Core%20BG.png?max=1000"
+    },
+    "glass_cannon": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Glass%20Cannon%20BG.png?max=1000"
+    },
+    "geyser": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Geyser%20BG.png?max=1000"
+    },
+    "might_of_the_first_apostle": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Might%20of%20the%20First%20Apostle%20BG.png?max=1000"
+    },
+    "hot_blood": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Hot%20Blood%20BG.png?max=1000"
+    },
+    "hot_spring": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Hot%20Spring%20BG.png?max=1000"
+    },
+    "hail": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Hail%20BG.png?max=1000"
+    },
+    "knivels_innocence": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Knivel%27s%20Innocence%20BG.png?max=1000"
+    },
+    "set_fire_to_the_rain": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Set%20Fire%20to%20the%20Rain%20BG.png?max=1000"
+    },
+    "mist": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Mist%20BG.png?max=1000"
+    },
+    "nilas_blades": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Nila%27s%20Blades%20BG.png?max=1000"
+    },
+    "heat_armor": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Heat%20Armor%20BG.png?max=1000"
+    },
+    "random_things_go": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Random%20Things%20Go%21%20BG.png?max=1000"
+    },
+    "alcohol": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Alcohol%20BG.png?max=1000"
+    },
+    "over_exertion": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Over%20Exertion%20BG.png?max=1000"
+    },
+    "cyclone": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Cyclone%20BG.png?max=1000"
+    },
+    "iron_maiden": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Iron%20Maiden%20BG.png?max=1000"
+    },
+    "rain": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Rain%20BG.png?max=1000"
+    },
+    "borrowed_warmth": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Borrowed%20Warmth%20BG.png?max=1000"
+    },
+    "water_gun": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Water%20Gun%20BG.png?max=1000"
+    },
+    "endless_well": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Endless%20Well%20BG.png?max=1000"
+    },
+    "ocean": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Ocean%20BG.png?max=1000"
+    },
+    "aoles_last_wish": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Aole%27s%20Last%20Wish%20BG.png?max=1000"
+    },
+    "curse_of_the_night": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Curse%20of%20the%20Night%20BG.png?max=1000"
+    },
+    "stoke_the_fire": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Stoke%20the%20Fire%20BG.png?max=1000"
+    },
+    "ludwigs_passion": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Ludwig%27s%20Passion%20BG.png?max=1000"
+    },
+    "thunderstorm": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Thunderstorm%20BG.png?max=1000"
+    },
+    "adams_awakening": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Adam%27s%20Awakening%20BG.png?max=1000"
+    },
+    "all_out": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/All-Out%20BG.png?max=1000"
+    },
+    "burn_them_all": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Burn%20Them%20All%20BG.png?max=1000"
+    },
+    "primitive_engine": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Primitive%20Engine%20BG.png?max=1000"
+    },
+    "stick_and_carrot": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Stick%20and%20Carrot%20BG.png?max=1000"
+    },
+    "flame_of_vengeance": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Crown%20of%20Thorns%20BG.png?max=1000"
+    },
+    "implosion": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Implosion%20BG.png?max=1000"
+    },
+    "desperate_drop": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Cleansing%20Flame%20BG.png?max=1000"
+    },
+    "fervor_of_the_first_apostle": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Fervor%20of%20the%20First%20Apostle%20BG.png?max=1000"
+    },
+    "gaze_of_the_princess": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Gaze%20of%20the%20Princess%20BG.png?max=1000"
+    },
+    "carrot_and_stick": {
+      "customBg": "/api/asset/workplace/spell_bg_simple/Carrot%20and%20Stick%20BG.png?max=1000"
+    }
+  },
+  "customPresets": []
+}

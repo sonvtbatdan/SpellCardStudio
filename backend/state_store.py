@@ -8,13 +8,13 @@ import threading
 from pathlib import Path
 from typing import Any, Dict
 
-from backend.config import DEFAULT_PATHS, STATE_FILE, ensure_dirs
+from backend.config import DEFAULT_PATHS, DEFAULT_STATE_FILE, STATE_FILE, ensure_dirs
 
 _LOCK = threading.Lock()
 
 
 def default_state() -> Dict[str, Any]:
-    return {
+    state: Dict[str, Any] = {
         "version": 1,
         "paths": dict(DEFAULT_PATHS),
         "globalConfig": {},
@@ -22,6 +22,21 @@ def default_state() -> Dict[str, Any]:
         "spellEdits": {},
         "customPresets": [],
     }
+    if DEFAULT_STATE_FILE.is_file():
+        try:
+            seed = json.loads(DEFAULT_STATE_FILE.read_text(encoding="utf-8"))
+            if isinstance(seed, dict):
+                if isinstance(seed.get("globalConfig"), dict):
+                    state["globalConfig"] = seed["globalConfig"]
+                if isinstance(seed.get("cardOverrides"), dict):
+                    state["cardOverrides"] = seed["cardOverrides"]
+                if isinstance(seed.get("spellEdits"), dict):
+                    state["spellEdits"] = seed["spellEdits"]
+                if isinstance(seed.get("customPresets"), list):
+                    state["customPresets"] = seed["customPresets"]
+        except Exception:
+            pass
+    return state
 
 
 def load_state() -> Dict[str, Any]:
@@ -45,6 +60,10 @@ def load_state() -> Dict[str, Any]:
                 base["spellEdits"] = raw["spellEdits"]
             if isinstance(raw.get("customPresets"), list):
                 base["customPresets"] = raw["customPresets"]
+        for key in ("spells_xlsx", "workplace_dir", "fonts_dir"):
+            val = base["paths"].get(key, "")
+            if not val or not Path(val).exists():
+                base["paths"][key] = DEFAULT_PATHS[key]
         return base
 
 
