@@ -46,9 +46,9 @@
     },
     "art": {
       "artSet": "v3",
-      "x": 375,
-      "y": 413,
-      "scale": 0.77,
+      "x": 312,
+      "y": 424,
+      "scale": 0.84,
       "rotation": 0,
       "shadow": 18,
       "bgBrightness": 0.95,
@@ -59,18 +59,18 @@
     },
     "orbs": {
       "visible": true,
-      "x": 375,
-      "y": 87,
-      "size": 95,
-      "gap": 20,
+      "x": 312,
+      "y": 89,
+      "size": 92,
+      "gap": 5,
       "shadow": 8,
       "style": "plain"
     },
     "categoryBadge": {
       "visible": false,
-      "x": 105,
-      "y": 150,
-      "size": 62,
+      "x": 88,
+      "y": 156,
+      "size": 54,
       "shadow": 8
     },
     "name": {
@@ -78,13 +78,13 @@
       "center": true,
       "letterSet": "wood_white",
       "letterGap": -2,
-      "x": 375,
-      "y": 744,
-      "maxWidth": 590,
+      "x": 312,
+      "y": 745,
+      "maxWidth": 516,
       "fontFamily": "SFUFuturaExtraBold",
-      "fontSize": 34,
+      "fontSize": 32,
       "autoShrink": true,
-      "minFontSize": 20,
+      "minFontSize": 18,
       "uppercase": true,
       "letterSpacing": 1,
       "align": "center",
@@ -93,7 +93,7 @@
       "strokeColor": "#14100d",
       "shadowBlur": 6,
       "plaqueStyle": "none",
-      "plaqueWidth": 540,
+      "plaqueWidth": 460,
       "plaqueHeight": 54,
       "plaqueY": 678,
       "plaqueColor": "#5c3b21",
@@ -103,12 +103,12 @@
     "description": {
       "visible": true,
       "center": true,
-      "x": 435,
-      "y": 842,
-      "width": 390,
-      "height": 110,
+      "x": 312,
+      "y": 878,
+      "width": 512,
+      "height": 158,
       "fontFamily": "SFUFuturaBold",
-      "fontSize": 24,
+      "fontSize": 36,
       "autoFit": true,
       "minFontSize": 15,
       "lineHeight": 1.25,
@@ -138,10 +138,10 @@
       "metallicStyle": false,
       "slot1": {
         "visible": true,
-        "x": 90,
+        "x": 56,
         "y": 925,
-        "iconSize": 62,
-        "fontSize": 52,
+        "iconSize": 54,
+        "fontSize": 44,
         "gap": 6,
         "layout": "icon-left",
         "numberSet": "",
@@ -149,10 +149,10 @@
       },
       "slot2": {
         "visible": true,
-        "x": 245,
+        "x": 190,
         "y": 925,
-        "iconSize": 62,
-        "fontSize": 52,
+        "iconSize": 54,
+        "fontSize": 44,
         "gap": 6,
         "layout": "icon-left",
         "numberSet": "",
@@ -160,10 +160,10 @@
       },
       "slot3": {
         "visible": true,
-        "x": 405,
+        "x": 324,
         "y": 925,
-        "iconSize": 62,
-        "fontSize": 52,
+        "iconSize": 54,
+        "fontSize": 44,
         "gap": 6,
         "layout": "icon-left",
         "numberSet": "",
@@ -171,10 +171,10 @@
       },
       "slot4": {
         "visible": true,
-        "x": 581,
+        "x": 472,
         "y": 904,
-        "iconSize": 62,
-        "fontSize": 52,
+        "iconSize": 54,
+        "fontSize": 44,
         "gap": 6,
         "layout": "icon-left",
         "numberSet": "",
@@ -184,680 +184,59 @@
   },
   "cardOverrides": {
     "spark": {
-      "name": {
-        "x": 368
-      },
       "stats": {
         "fontFamily": "icielCadena"
       },
-      "description": {
-        "x": 369
-      },
       "categoryBadge": {
-        "x": 194,
+        "x": 161,
         "visible": false
       }
     },
-    "a_daughters_secret": {
-      "description": {
-        "x": 368
-      }
-    },
     "paper_cut": {
-      "name": {
-        "x": 365
-      },
       "stats": {
         "slot1": {
-          "x": 41,
+          "x": 34,
           "y": 152,
-          "iconSize": 99,
-          "fontSize": 82
+          "iconSize": 86,
+          "fontSize": 71
         },
         "slot2": {
-          "x": 43,
+          "x": 36,
           "y": 827
         },
         "slot4": {
-          "x": 45,
+          "x": 37,
           "y": 926
         }
       }
     },
-    "adams_resolve": {
-      "description": {
-        "x": 375
-      }
-    },
     "sharp_wind": {
-      "name": {
-        "x": 380
-      },
-      "description": {
-        "x": 374
-      },
       "stats": {
         "slot2": {
-          "x": 368
+          "x": 306
         }
       }
     },
-    "adams_finger": {
-      "description": {
-        "x": 364,
-        "y": 864
-      },
-      "name": {
-        "y": 737
-      }
-    },
-    "flicker": {
-      "description": {
-        "x": 374
-      }
-    },
-    "drop": {
-      "description": {
-        "x": 372
-      }
-    },
-    "glass_half_full": {
-      "description": {
-        "x": 373
-      }
-    },
-    "aoles_magic": {
-      "orbs": {
-        "y": 84,
-        "size": 100,
-        "x": 374,
-        "gap": -1
-      }
-    },
-    "insight_of_the_pianist": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      }
-    },
-    "tail_wind": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      }
-    },
-    "energize": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      }
-    },
-    "heat_wave": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      }
-    },
-    "freeze": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      }
-    },
-    "sea_sickness": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      }
-    },
-    "firelance": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      }
-    },
-    "warm_up": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      }
-    },
-    "whim_of_the_pianist": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      }
-    },
-    "adams_fist": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      }
-    },
-    "sadistic_nature": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      }
-    },
-    "steam_gun": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      }
-    },
-    "nilas_quickstep": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      }
-    },
     "wave": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      },
       "art": {
-        "scale": 1.05
+        "scale": 1.15
       }
     },
     "elizes_hesitation": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      },
       "art": {
-        "scale": 0.65
+        "scale": 0.71
       }
     },
     "embracing_the_pain": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      },
       "art": {
-        "scale": 0.73,
-        "y": 418
-      }
-    },
-    "smoke_screen": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      }
-    },
-    "full_glass": {
-      "orbs": {
-        "x": 374,
-        "size": 100,
-        "y": 84,
-        "gap": -1
-      }
-    },
-    "bite": {
-      "name": {
-        "y": 737
-      },
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
+        "scale": 0.8,
+        "y": 429
       }
     },
     "flagellum_of_the_first_apostle": {
       "art": {
-        "x": 378,
-        "y": 410
-      },
-      "orbs": {
-        "y": 84,
-        "size": 95,
-        "gap": 2,
-        "x": 375,
-        "visible": true
-      }
-    },
-    "forest_fire": {
-      "orbs": {
-        "y": 84,
-        "x": 375,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "heat_center": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "backdraft": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "gone_like_the_wind": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "thousand_cuts": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "focus_fire": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "snuffing_the_candle": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "refreshing_wind": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "a_brothers_cleverness": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "a_brothers_cluelessness": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "circle_of_life": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "aoles_grace": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "cold_feet": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "heed_my_call": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "moth_to_flame": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "still_lake": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "stream": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "toxic_wind": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "updraft": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "ludwigs_inspiration": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "pressure_cooker": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "chosen_one": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "alchemy": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "fire_storm": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "sun_burn": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "laser_beam": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "rain_of_pain": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "pyrophiliac": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "steam_engine": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "elemental_core": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "glass_cannon": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "geyser": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "might_of_the_first_apostle": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "hot_blood": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "hot_spring": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "hail": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "knivels_innocence": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "set_fire_to_the_rain": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "mist": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "nilas_blades": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "heat_armor": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "random_things_go": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "alcohol": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "over_exertion": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "cyclone": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "iron_maiden": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "rain": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "borrowed_warmth": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "water_gun": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "endless_well": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
-      }
-    },
-    "ocean": {
-      "orbs": {
-        "x": 375,
-        "y": 84,
-        "size": 95,
-        "gap": 2
+        "x": 314,
+        "y": 421
       }
     }
   },

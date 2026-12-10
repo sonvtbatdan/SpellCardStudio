@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" spellcheck="false">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -33,6 +33,13 @@
       </div>
 
       <div class="toolbar-group">
+        <div class="segmented card-set-seg" role="group" aria-label="Bộ bài">
+          <button id="btnSetPlayer" class="seg-btn" data-set="player" type="button" title="Bài của người chơi">Bài người chơi</button>
+          <button id="btnSetEnemy" class="seg-btn" data-set="enemy" type="button" title="Bài của quái (bộ riêng)">Bài quái</button>
+        </div>
+      </div>
+
+      <div class="toolbar-group">
         <div class="segmented" role="group" aria-label="Chế độ xem">
           <button id="btnViewSingle" class="seg-btn active" type="button" title="Xem từng thẻ">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/></svg>
@@ -42,6 +49,12 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
             <span>Grid</span>
           </button>
+        </div>
+
+        <div class="segmented level-seg" id="levelPreviewGroup" role="group" aria-label="Cấp nâng cấp xem trước">
+          <button id="btnLv0" class="seg-btn active" data-level="0" type="button" title="Xem thẻ cấp gốc (Lv0)">Lv0</button>
+          <button id="btnLv1" class="seg-btn" data-level="1" type="button" title="Xem thẻ cấp + (Lv1)">+</button>
+          <button id="btnLv2" class="seg-btn" data-level="2" type="button" title="Xem thẻ cấp ++ (Lv2)">++</button>
         </div>
 
         <button id="btnUndo" class="icon-btn" type="button" title="Hoàn tác (Ctrl+Z)" disabled>
@@ -102,6 +115,10 @@
           <span id="dirtyDot" class="status-dot saved"></span>
           <span id="saveLabel">Đã lưu</span>
         </button>
+        <button id="btnSyncGame" class="glass-btn btn-sm btn-sync-game" type="button" title="Đồng bộ thông số 3 cấp & thiết kế sang game Behind The Curtain (Ctrl+G)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>Đồng bộ Game</span>
+        </button>
         <button id="btnExportOne" class="glass-btn btn-sm btn-accent" type="button" title="Xuất PNG thẻ đang xem">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span>Xuất PNG</span>
@@ -123,7 +140,7 @@
         <div class="panel-header">
           <div class="search-box">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="searchInput" type="search" placeholder="Tìm tên, id, mô tả, code (FWA)..." autocomplete="off" />
+            <input id="searchInput" type="search" spellcheck="false" placeholder="Tìm tên, id, mô tả, code (FWA)..." autocomplete="off" />
           </div>
 
           <div class="filter-grid">
@@ -155,8 +172,9 @@
             </select>
             <select id="filterState" class="glass-select filter-span2" title="Lọc theo trạng thái chỉnh sửa">
               <option value="all">Trạng thái: Tất cả</option>
+              <option value="gameplay_edited">Đã chỉnh thông số Game</option>
               <option value="has_tube">Có ống (Durability / Charge)</option>
-              <option value="override">Đã override riêng</option>
+              <option value="override">Đã override bố cục riêng</option>
               <option value="has_art">Đã có hình minh họa</option>
             </select>
           </div>
@@ -181,7 +199,7 @@
         <div id="singleStage" class="single-stage">
           <div class="canvas-viewport" id="canvasViewport">
             <div class="canvas-frame-wrap" id="canvasWrap">
-              <canvas id="cardCanvas" width="750" height="1000" tabindex="0"></canvas>
+              <canvas id="cardCanvas" width="624" height="1000" tabindex="0"></canvas>
             </div>
           </div>
           <div class="stage-hint-bar">
@@ -285,25 +303,161 @@
         </div>
       </section>
 
-      <!-- RIGHT PANEL: INSPECTOR -->
-      <aside class="right-panel glass-panel" aria-label="Bảng hiệu chỉnh thiết kế">
-        <div id="scopeBanner" class="scope-banner scope-single">
-          <div class="scope-top">
-            <span id="scopeBadge" class="scope-pill">Thẻ riêng</span>
-            <button id="btnToggleGlobal" class="glass-btn btn-xs" type="button" title="Chuyển nhanh giữa sửa Chung (toàn bộ) và sửa Riêng">
-              Sửa Chung (Global)
-            </button>
+      <!-- RIGHT PANEL: GAMEPLAY & LAYOUT INSPECTOR -->
+      <aside class="right-panel glass-panel" aria-label="Bảng hiệu chỉnh thông số và thiết kế">
+        <div class="panel-mode-tabs" role="tablist" aria-label="Chế độ bảng phải">
+          <button id="tabBtnGameplay" class="mode-tab active" type="button" role="tab" aria-selected="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+            <span>Thông số Game</span>
+          </button>
+          <button id="tabBtnLayout" class="mode-tab" type="button" role="tab" aria-selected="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Bố cục &amp; Art</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: GAMEPLAY PARAMETERS (Lv0 / + / ++) -->
+        <div id="panelGameplay" class="panel-tab-body">
+          <div class="gp-card-head">
+            <div class="gp-card-head-top">
+              <span id="gpCardTitle" class="gp-card-title">—</span>
+              <button id="btnResetGameplayCard" class="glass-btn btn-xs btn-warn" type="button" hidden>Reset gốc</button>
+            </div>
+            <div class="gp-card-head-sub">
+              <span id="gpCardIdBadge" class="chip chip-muted">—</span>
+              <span id="gpEditedBadge" class="chip chip-emerald" hidden>Đã chỉnh thông số</span>
+            </div>
           </div>
-          <div id="scopeTitle" class="scope-title">Đang hiệu chỉnh: —</div>
-          <div id="scopeSub" class="scope-sub">Thay đổi chỉ tác dụng lên thẻ này (override).</div>
-          <div class="scope-actions">
-            <button id="btnResetScope" class="glass-btn btn-xs btn-warn" type="button" hidden>
-              Reset về mặc định Chung
+
+          <div class="gameplay-scroll">
+            <div class="gp-section">
+              <div class="gp-sec-title">Định danh &amp; Cơ chế thẻ</div>
+              <div class="gp-grid-2">
+                <label class="field gp-span2">
+                  <span>Tên thẻ</span>
+                  <input id="gpName" type="text" spellcheck="false" />
+                </label>
+                <label class="field">
+                  <span>Chuỗi ngọc (F / W / A)</span>
+                  <input id="gpCode" type="text" maxlength="5" spellcheck="false" placeholder="vd: FWA" />
+                </label>
+                <label class="field">
+                  <span>Rarity (Khung)</span>
+                  <select id="gpRarity" class="glass-select">
+                    <option value="Common">Common (Wood)</option>
+                    <option value="Rare">Rare (Iron)</option>
+                    <option value="Legendary">Legendary (Brass)</option>
+                    <option value="Unique">Unique (Gỗ tím)</option>
+                  </select>
+                </label>
+                <label class="field gp-span2">
+                  <span>Category (Màu nền mô tả)</span>
+                  <select id="gpCategory" class="glass-select">
+                    <option value="Offensive">Offensive (Đỏ)</option>
+                    <option value="Defensive">Defensive (Xanh dương)</option>
+                    <option value="Utility">Utility (Xám)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="gp-flags">
+                <label class="gp-flag-pill" title="Cần chọn 1 quái làm mục tiêu khi thi triển">
+                  <input id="gpTargeted" type="checkbox" />
+                  <span>Target</span>
+                </label>
+                <label class="gp-flag-pill" title="Thẻ Power: kích hoạt duy trì cả trận">
+                  <input id="gpPower" type="checkbox" />
+                  <span>Power</span>
+                </label>
+                <label class="gp-flag-pill" title="Ephemeral: tiêu biến sau khi dùng">
+                  <input id="gpEph" type="checkbox" />
+                  <span>Ephemeral</span>
+                </label>
+                <label class="gp-flag-pill" title="Nâng cấp kiểu Shorten (vỡ bớt 1 ngọc thay vì tăng số)">
+                  <input id="gpShorten" type="checkbox" />
+                  <span>Shorten</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="gp-section">
+              <div class="gp-sec-head">
+                <span class="gp-sec-title">Thông số chiến đấu 3 cấp</span>
+                <span class="gp-sec-hint">Lv0 / + / ++</span>
+              </div>
+              <div class="gp-matrix-header">
+                <span>Chỉ số</span>
+                <span>Lv0</span>
+                <span>+</span>
+                <span>++</span>
+                <span></span>
+              </div>
+              <div id="gpParamsMatrix" class="gp-matrix"></div>
+              <div class="gp-all-row">
+                <span class="gp-all-lbl">All enemies</span>
+                <label class="gp-mini-check"><input id="gpAll0" type="checkbox" /><span>Lv0</span></label>
+                <label class="gp-mini-check"><input id="gpAll1" type="checkbox" /><span>+</span></label>
+                <label class="gp-mini-check"><input id="gpAll2" type="checkbox" /><span>++</span></label>
+              </div>
+              <div class="gp-add-param">
+                <select id="gpAddParamSelect" class="glass-select"></select>
+                <button id="btnAddParam" class="glass-btn btn-xs" type="button">+ Thêm</button>
+              </div>
+            </div>
+
+            <div class="gp-section">
+              <div class="gp-sec-head">
+                <span class="gp-sec-title">Câu mô tả hiển thị 3 cấp</span>
+              </div>
+              <label class="gp-autosync-row">
+                <input id="gpAutoSyncText" type="checkbox" checked />
+                <span>Tự cập nhật con số trong mô tả khi đổi chỉ số</span>
+              </label>
+              <div class="gp-texts-stack">
+                <label class="gp-text-card" data-level="0">
+                  <span class="gp-lv-tag lv0">Lv0 — Gốc</span>
+                  <textarea id="gpText0" rows="2" spellcheck="false"></textarea>
+                </label>
+                <label class="gp-text-card" data-level="1">
+                  <span class="gp-lv-tag lv1">Lv1 — Nâng cấp +</span>
+                  <textarea id="gpText1" rows="2" spellcheck="false"></textarea>
+                </label>
+                <label class="gp-text-card" data-level="2">
+                  <span class="gp-lv-tag lv2">Lv2 — Nâng cấp ++</span>
+                  <textarea id="gpText2" rows="2" spellcheck="false"></textarea>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="gp-footer">
+            <button id="btnSyncGamePanel" class="glass-btn btn-sync-game btn-sync-full" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              <span>Đồng bộ vào Game ngay (Ctrl+G)</span>
             </button>
+            <div id="syncStatusNote" class="gp-sync-note">Chỉnh số xong bấm Đồng bộ — game đang mở tự nạp lại ngay.</div>
           </div>
         </div>
 
-        <div id="inspectorScroll" class="inspector-scroll"></div>
+        <!-- TAB 2: VISUAL LAYOUT INSPECTOR -->
+        <div id="panelLayout" class="panel-tab-body" hidden>
+          <div id="scopeBanner" class="scope-banner scope-single">
+            <div class="scope-top">
+              <span id="scopeBadge" class="scope-pill">Thẻ riêng</span>
+              <button id="btnToggleGlobal" class="glass-btn btn-xs" type="button" title="Chuyển nhanh giữa sửa Chung (toàn bộ) và sửa Riêng">
+                Sửa Chung (Global)
+              </button>
+            </div>
+            <div id="scopeTitle" class="scope-title">Đang hiệu chỉnh: —</div>
+            <div id="scopeSub" class="scope-sub">Thay đổi chỉ tác dụng lên thẻ này (override).</div>
+            <div class="scope-actions">
+              <button id="btnResetScope" class="glass-btn btn-xs btn-warn" type="button" hidden>
+                Reset về mặc định Chung
+              </button>
+            </div>
+          </div>
+
+          <div id="inspectorScroll" class="inspector-scroll"></div>
+        </div>
       </aside>
     </main>
   </div>
@@ -357,7 +511,11 @@
         </label>
         <label class="field">
           <span>Thư mục Xuất PNG</span>
-          <input id="setExportDir" type="text" />
+          <input id="setExportDir" type="text" spellcheck="false" />
+        </label>
+        <label class="field">
+          <span>Thư mục Game (Behind The Curtain)</span>
+          <input id="setGameDir" type="text" spellcheck="false" />
         </label>
       </div>
       <div class="modal-footer">

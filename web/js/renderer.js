@@ -1,4 +1,4 @@
-// Canvas 2D Spell Card Renderer (750x1000 canonical space).
+// Canvas 2D Spell Card Renderer (624x1000 canonical narrow space).
 
 import { CARD_H, CARD_W, mergeCardConfig } from "./defaults.js";
 
@@ -196,6 +196,7 @@ export class CardRenderer {
       ...(assets.frames?.wood || []),
       ...(assets.frames?.iron || []),
       ...(assets.frames?.brass || []),
+      ...(assets.frames?.unique || []),
       ...(assets.frames?.plain || []),
       ...(assets.frames?.tube || []),
       ...(assets.frames?.uploads || []),
@@ -225,7 +226,7 @@ export class CardRenderer {
 
     const pLen = Math.max(1, Math.min(5, Number(spell.patternLength || (spell.code || "").length || 3)));
     const targetSockets = rCfg.autoSockets ? pLen : Math.max(1, Math.min(5, Number(rCfg.fixedSockets || 3)));
-    if (fam === "wood" || fam === "iron" || fam === "brass") {
+    if (fam === "wood" || fam === "iron" || fam === "brass" || fam === "unique") {
       const tubeMode = this.resolveSpellTubeMode(cfg, spell);
       if (tubeMode && tubeMode !== "none") {
         const tubeFrame = (assets.frames?.tube || []).find(
@@ -419,6 +420,14 @@ export class CardRenderer {
 
     if (cfg.name?.visible !== false) {
       const lSetId = cfg.name?.letterSet;
+      const upgradeLv = Math.max(0, Math.min(2, Number(spell.previewLevel || 0)));
+      if (upgradeLv > 0) {
+        const plusSet = this.resolveNumberSet(cfg.stats?.numberSet || "wood_white", assets) || this.resolveNumberSet("wood_white", assets);
+        if (plusSet) {
+          const pUrl = this.resolveDigitUrl("+", plusSet, forExport);
+          if (pUrl) urls.push(pUrl);
+        }
+      }
       if (lSetId && lSetId !== "font") {
         const titleUrl = this.resolveTitlePlateUrl(spell, lSetId, assets, forExport);
         if (titleUrl) {
@@ -543,8 +552,8 @@ export class CardRenderer {
       h: (win.y1 - win.y0) * fh + pad * 2,
     });
 
-    const artWin = toCardRect(meta.artWindow, 10);
-    const descWin = toCardRect(meta.descWindow, Number(cfg.descBg?.clipPadding ?? 8));
+    const artWin = toCardRect(meta.artWindow, 8);
+    const descWin = toCardRect(meta.descWindow, Number(cfg.descBg?.clipPadding ?? 6));
     const fullInner = {
       x: fx + 0.055 * fw,
       y: fy + 0.04 * fh,
@@ -576,8 +585,8 @@ export class CardRenderer {
     // 2. MAIN SPELL ART (inside art window)
     const artImg = artUrl ? this.getImage(artUrl) : null;
     if (artImg) {
-      const ax = Number(cfg.art?.x ?? 375) + frameShiftX;
-      const ay = Number(cfg.art?.y ?? 385);
+      const ax = Number(cfg.art?.x ?? CARD_W * 0.5) + frameShiftX;
+      const ay = Number(cfg.art?.y ?? 424);
       const aScale = Number(cfg.art?.scale ?? 0.85);
       const aRot = (Number(cfg.art?.rotation || 0) * Math.PI) / 180;
       const baseMax = Math.min(artClip.w, artClip.h) * 0.88;
@@ -597,8 +606,8 @@ export class CardRenderer {
     } else {
       this._drawFallbackEmblem(ctx, artClip, spell, cfg, frameShiftX);
       hitRects.art = {
-        x: Number(cfg.art?.x ?? 375) + frameShiftX - 120,
-        y: Number(cfg.art?.y ?? 385) - 120,
+        x: Number(cfg.art?.x ?? CARD_W * 0.5) + frameShiftX - 120,
+        y: Number(cfg.art?.y ?? 424) - 120,
         w: 240,
         h: 240,
         label: "Spell Art",
@@ -677,8 +686,8 @@ export class CardRenderer {
       const orbSize = Number(cfg.orbs?.size ?? 68);
       const gap = Number(cfg.orbs?.gap ?? 6);
       const totalW = chars.length * orbSize + Math.max(0, chars.length - 1) * gap;
-      const cx = Number(cfg.orbs?.x ?? 375) + frameShiftX;
-      const cy = Number(cfg.orbs?.y ?? 57);
+      const cx = Number(cfg.orbs?.x ?? CARD_W * 0.5) + frameShiftX;
+      const cy = Number(cfg.orbs?.y ?? 89);
       let ox = cx - totalW * 0.5;
 
       ctx.save();
@@ -721,7 +730,7 @@ export class CardRenderer {
       };
       const cUrl = this.resolveIconUrl(catIconMap[spell.category] || catIconMap.Utility, assets, forExport, iconTheme);
       const cImg = this.getImage(cUrl);
-      const bx = Number(cfg.categoryBadge.x ?? 105) + frameShiftX;
+      const bx = Number(cfg.categoryBadge.x ?? 88) + frameShiftX;
       const by = Number(cfg.categoryBadge.y ?? 150);
       const bSize = Number(cfg.categoryBadge.size ?? 62);
       if (cImg) {
@@ -738,8 +747,8 @@ export class CardRenderer {
     if (cfg.name?.visible !== false) {
       const nCfg = cfg.name;
       const isNameCentered = Boolean(nCfg.center);
-      const nx = (isNameCentered ? CARD_W * 0.5 : Number(nCfg.x ?? 375)) + frameShiftX;
-      const ny = Number(nCfg.y ?? 722);
+      const nx = (isNameCentered ? CARD_W * 0.5 : Number(nCfg.x ?? CARD_W * 0.5)) + frameShiftX;
+      const ny = Number(nCfg.y ?? 745);
       const effectiveAlign = isNameCentered ? "center" : (nCfg.align || "center");
 
       if (nCfg.plaqueStyle && nCfg.plaqueStyle !== "none") {
@@ -747,12 +756,44 @@ export class CardRenderer {
       }
 
       const rawName = String(spell.name || "Unnamed Spell");
-      const text = nCfg.uppercase ? rawName.toUpperCase() : rawName;
-      const maxW = Number(nCfg.maxWidth ?? 590);
+      const upgradeLv = Math.max(0, Math.min(2, Number(spell.previewLevel || 0)));
+      const text = (nCfg.uppercase ? rawName.toUpperCase() : rawName) + (upgradeLv > 0 ? "+".repeat(upgradeLv) : "");
+      const maxW = Number(nCfg.maxWidth ?? 516);
       const fam = nCfg.fontFamily || "SFUFuturaExtraBold";
       let fs = Number(nCfg.fontSize ?? 36);
       const minFs = Number(nCfg.minFontSize ?? 18);
       const letterSetId = nCfg.letterSet || "font";
+
+      const plusSet = upgradeLv > 0 ? (this.resolveNumberSet(cfg.stats?.numberSet || "wood_white", assets) || this.resolveNumberSet("wood_white", assets)) : null;
+      const plusUrl = plusSet ? this.resolveDigitUrl("+", plusSet, forExport) : "";
+      const plusImg = plusUrl ? this.getImage(plusUrl) : null;
+      const drawUpgradePluses = (startX, centerY, pW, pH, pGap) => {
+        if (!upgradeLv) return;
+        let px = startX;
+        for (let i = 0; i < upgradeLv; i++) {
+          ctx.save();
+          ctx.shadowColor = "rgba(0,0,0,0.78)";
+          ctx.shadowBlur = Number(nCfg.shadowBlur ?? 6);
+          ctx.shadowOffsetY = 2;
+          if (plusImg) {
+            // Subtle warm golden glow matching Godot's _TitleBar plus_tint
+            ctx.filter = "sepia(0.55) saturate(2.2) brightness(1.08)";
+            ctx.drawImage(plusImg, px, centerY - pH * 0.5, pW, pH);
+            ctx.filter = "none";
+          } else {
+            ctx.font = `800 ${Math.round(pH)}px "${fam}", "Segoe UI", sans-serif`;
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "#14100d";
+            ctx.strokeText("+", px, centerY);
+            ctx.fillStyle = "#FFE685";
+            ctx.fillText("+", px, centerY);
+          }
+          ctx.restore();
+          px += pW + pGap;
+        }
+      };
 
       let renderedAsPlate = false;
       if (letterSetId && letterSetId !== "font") {
@@ -761,11 +802,22 @@ export class CardRenderer {
         if (titleImg) {
           let dh = fs * 1.12;
           let dw = dh * (titleImg.width / Math.max(1, titleImg.height));
-          if (nCfg.autoShrink !== false && dw > maxW) {
-            dw = maxW;
-            dh = Math.max(10, dw * (titleImg.height / Math.max(1, titleImg.width)));
+          let plusH = dh * 0.76;
+          let plusW = plusImg ? plusH * (plusImg.width / Math.max(1, plusImg.height)) : plusH * 0.62;
+          let plusGap = 3;
+          let plusTotalW = upgradeLv > 0 ? upgradeLv * plusW + upgradeLv * plusGap : 0;
+          let totalW = dw + plusTotalW;
+          if (nCfg.autoShrink !== false && totalW > maxW && totalW > 0) {
+            const shrink = maxW / totalW;
+            dw *= shrink;
+            dh = Math.max(10, dh * shrink);
+            plusW *= shrink;
+            plusH *= shrink;
+            plusGap *= shrink;
+            plusTotalW *= shrink;
+            totalW = maxW;
           }
-          const drawX = effectiveAlign === "left" ? nx : effectiveAlign === "right" ? nx - dw : nx - dw * 0.5;
+          const drawX = effectiveAlign === "left" ? nx : effectiveAlign === "right" ? nx - totalW : nx - totalW * 0.5;
           ctx.save();
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = "high";
@@ -774,8 +826,11 @@ export class CardRenderer {
           ctx.shadowOffsetY = 2;
           ctx.drawImage(titleImg, drawX, ny - dh * 0.5, dw, dh);
           ctx.restore();
+          if (upgradeLv > 0) {
+            drawUpgradePluses(drawX + dw + plusGap, ny, plusW, plusH, plusGap);
+          }
 
-          const hw = Math.min(maxW, Math.max(120, dw + 24));
+          const hw = Math.min(maxW, Math.max(120, totalW + 24));
           const rx = effectiveAlign === "left" ? nx : effectiveAlign === "right" ? nx - hw : nx - hw * 0.5;
           hitRects.name = { x: rx, y: ny - Math.max(dh, fs) * 0.72, w: hw, h: Math.max(dh, fs) * 1.44, label: "Card Name" };
           renderedAsPlate = true;
@@ -787,12 +842,21 @@ export class CardRenderer {
             let targetH = fs * 1.12;
             const minH = minFs * 1.12;
             let measured = this._measureSpriteTitle(ctx, upperText, targetH, letterSet, letterGap, `700 ${fs}px "${fam}", "Segoe UI", sans-serif`, forExport);
-            if (nCfg.autoShrink !== false && measured.width > maxW && measured.width > 0) {
-              const shrinkRatio = maxW / measured.width;
+            let plusH = targetH * 0.76;
+            let plusW = plusImg ? plusH * (plusImg.width / Math.max(1, plusImg.height)) : plusH * 0.62;
+            let plusGap = 3;
+            let plusTotalW = upgradeLv > 0 ? upgradeLv * plusW + upgradeLv * plusGap : 0;
+            if (nCfg.autoShrink !== false && measured.width + plusTotalW > maxW && measured.width + plusTotalW > 0) {
+              const shrinkRatio = maxW / (measured.width + plusTotalW);
               targetH = Math.max(minH, targetH * shrinkRatio);
+              plusH = targetH * 0.76;
+              plusW = plusImg ? plusH * (plusImg.width / Math.max(1, plusImg.height)) : plusH * 0.62;
+              plusGap *= shrinkRatio;
+              plusTotalW = upgradeLv > 0 ? upgradeLv * plusW + upgradeLv * plusGap : 0;
               measured = this._measureSpriteTitle(ctx, upperText, targetH, letterSet, letterGap, `700 ${Math.round(targetH / 1.12)}px "${fam}", "Segoe UI", sans-serif`, forExport);
             }
-            const drawX = effectiveAlign === "left" ? nx : effectiveAlign === "right" ? nx - measured.width : nx - measured.width * 0.5;
+            const totalW = measured.width + plusTotalW;
+            const drawX = effectiveAlign === "left" ? nx : effectiveAlign === "right" ? nx - totalW : nx - totalW * 0.5;
             ctx.save();
             ctx.shadowColor = "rgba(0,0,0,0.72)";
             ctx.shadowBlur = Number(nCfg.shadowBlur ?? 6);
@@ -804,7 +868,10 @@ export class CardRenderer {
               textY: ny,
             });
             ctx.restore();
-            const hw = Math.min(maxW, Math.max(120, measured.width + 24));
+            if (upgradeLv > 0) {
+              drawUpgradePluses(drawX + measured.width + plusGap, ny, plusW, plusH, plusGap);
+            }
+            const hw = Math.min(maxW, Math.max(120, totalW + 24));
             const rx = effectiveAlign === "left" ? nx : effectiveAlign === "right" ? nx - hw : nx - hw * 0.5;
             hitRects.name = { x: rx, y: ny - Math.max(targetH, fs) * 0.72, w: hw, h: Math.max(targetH, fs) * 1.44, label: "Card Name" };
             renderedAsPlate = true;
@@ -861,10 +928,10 @@ export class CardRenderer {
     if (cfg.description?.visible !== false) {
       const dCfg = cfg.description;
       const isDescCentered = Boolean(dCfg.center);
-      let dx = (isDescCentered ? CARD_W * 0.5 : Number(dCfg.x ?? 435)) + frameShiftX;
-      let dy = Number(dCfg.y ?? 808);
-      let dw = Number(dCfg.width ?? 390);
-      let dh = Number(dCfg.height ?? 110);
+      let dx = (isDescCentered ? CARD_W * 0.5 : Number(dCfg.x ?? CARD_W * 0.5)) + frameShiftX;
+      let dy = Number(dCfg.y ?? 878);
+      let dw = Number(dCfg.width ?? 512);
+      let dh = Number(dCfg.height ?? 158);
 
       if (
         isOnlyText &&
@@ -875,7 +942,7 @@ export class CardRenderer {
       ) {
         dx = isDescCentered ? CARD_W * 0.5 + frameShiftX : descWin.x + descWin.w * 0.5;
         dy = Math.round(descWin.y + descWin.h * 0.5);
-        dw = Math.round(Math.min(descWin.w - 56, 580));
+        dw = Math.round(Math.min(descWin.w - 44, 520));
         dh = Math.round(Math.max(120, descWin.h - 24));
       }
 

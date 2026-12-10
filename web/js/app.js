@@ -19,18 +19,24 @@ const renderer = new CardRenderer();
 
 const appState = {
   spells: [],
+  baseGameplay: {},
   assets: { frames: {}, descBgs: [], spellBgs: [], spellArts: [], orbs: {}, icons: [], iconThemes: [], numberSets: [], letterSets: [], cardTitleSets: [], fonts: [] },
   paths: {},
   globalConfig: deepClone(DEFAULT_GLOBAL_CONFIG),
   cardOverrides: {},
   spellEdits: {},
+  gameplayEdits: {},
   customPresets: [],
   activeId: null,
   selectedIds: new Set(),
   lastTickIndex: -1,
-  forceGlobalMode: true,
+  forceGlobalMode: false,
   activePresetId: BUILTIN_PRESETS[0].id,
   viewMode: "single",
+  previewLevel: 0,
+  rightTab: "gameplay",
+  autoSyncText: true,
+  syncing: false,
   showGuides: false,
   zoom: 0.72,
   selectedElement: null,
@@ -42,6 +48,35 @@ const appState = {
   iconPickerContext: null, // { target: 'config'|'spellData', pathOrSlot }
   uploadTarget: null, // 'art'|'bg'|'frames'|'icons'|'desc_bg'
 };
+
+const GAMEPLAY_PARAM_DEFS = [
+  { key: "d", label: "Sát thương (Damage)", group: "Tấn công", defaultVal: 3 },
+  { key: "hits", label: "Số đòn (Hits)", group: "Tấn công", defaultVal: 2 },
+  { key: "burn", label: "Burn (Thiêu đốt)", group: "Tấn công", defaultVal: 1 },
+  { key: "shield", label: "Giáp (Shield)", group: "Phòng thủ", defaultVal: 2 },
+  { key: "heal", label: "Hồi máu (Heal)", group: "Phòng thủ", defaultVal: 2 },
+  { key: "dodge", label: "Né đòn (Dodge)", group: "Phòng thủ", defaultVal: 1 },
+  { key: "thorns", label: "Phản gai (Thorns)", group: "Phòng thủ", defaultVal: 1 },
+  { key: "power", label: "Sức mạnh (Might)", group: "Phòng thủ", defaultVal: 1 },
+  { key: "weak", label: "Làm yếu (Weakened)", group: "Khống chế", defaultVal: 1 },
+  { key: "vuln", label: "Dễ tổn thương (Vuln)", group: "Khống chế", defaultVal: 1 },
+  { key: "expose", label: "Phơi bày (Expose)", group: "Khống chế", defaultVal: 1 },
+  { key: "stun", label: "Choáng (Stun)", group: "Khống chế", defaultVal: 1 },
+  { key: "rep", label: "Repeatable (99 = INF)", group: "Nhịp độ", defaultVal: 2, allowInf: true },
+  { key: "dur", label: "Độ bền (Durability)", group: "Nhịp độ", defaultVal: 1 },
+  { key: "cd", label: "Hồi chiêu (Cooldown)", group: "Nhịp độ", defaultVal: 1 },
+  { key: "at", label: "Tích nổ (Charges)", group: "Nhịp độ", defaultVal: 3 },
+  { key: "next", label: "+Ngọc lượt sau", group: "Nhịp độ", defaultVal: 1 },
+  { key: "x", label: "Hệ số riêng (x)", group: "Đặc biệt", defaultVal: 1 },
+  { key: "y", label: "Hệ số phụ (y)", group: "Đặc biệt", defaultVal: 1 },
+  { key: "self", label: "Tự nhận dmg (Self)", group: "Tự phạt", defaultVal: 2 },
+  { key: "lose", label: "Tự mất HP xuyên giáp", group: "Tự phạt", defaultVal: 2 },
+  { key: "sburn", label: "Tự nhận Burn", group: "Tự phạt", defaultVal: 1 },
+  { key: "svuln", label: "Tự nhận Vulnerable", group: "Tự phạt", defaultVal: 1 },
+  { key: "sweak", label: "Tự nhận Weakened", group: "Tự phạt", defaultVal: 1 },
+];
+
+const PARAM_DEF_MAP = Object.fromEntries(GAMEPLAY_PARAM_DEFS.map((p) => [p.key, p]));
 
 const dom = {};
 
@@ -74,27 +109,95 @@ async function apiPost(url, body) {
   return data;
 }
 
-function getMergedSpell(rawSpell) {
+function getMergedGameplay(spellId, rawSpell = null) {
+  const base = appState.baseGameplay[spellId];
+  const fallback = base || {
+    id: spellId,
+    name: rawSpell?.name || spellId,
+    code: String(rawSpell?.code || "").toUpperCase(),
+    rarity: rawSpell?.rarity || "Common",
+    category: rawSpell?.category || "Utility",
+    type: rawSpell?.type || "Spell",
+    targeted: false,
+    power: rawSpell?.type === "Power",
+    ephemeral: false,
+    shorten: false,
+    starter: rawSpell?.type === "Starter",
+    levels: [
+      { params: {}, text: rawSpell?.effect || "" },
+      { params: {}, text: rawSpell?.effect || "" },
+      { params: {}, text: rawSpell?.effect || "" },
+    ],
+  };
+  const out = deepClone(fallback);
+  const spEd = appState.spellEdits[spellId] || {};
+  const gpEd = appState.gameplayEdits[spellId] || {};
+  for (const src of [spEd, gpEd]) {
+    if (src.name !== undefined && String(src.name).trim()) out.name = String(src.name);
+    if (src.code !== undefined) {
+      const code = String(src.code || "").toUpperCase().replace(/[^FWA]/g, "").slice(0, 5);
+      if (code) out.code = code;
+    }
+    if (src.rarity !== undefined && src.rarity) out.rarity = src.rarity;
+    if (src.category !== undefined && src.category) out.category = src.category;
+    if (src.type !== undefined && src.type) out.type = src.type;
+  }
+  for (const fk of ["targeted", "power", "ephemeral", "shorten"]) {
+    if (gpEd[fk] !== undefined) out[fk] = Boolean(gpEd[fk]);
+  }
+  if (spEd.effect !== undefined && !gpEd.levels) {
+    out.levels[0].text = String(spEd.effect);
+  }
+  if (Array.isArray(gpEd.levels)) {
+    for (let i = 0; i < 3; i++) {
+      const lvEd = gpEd.levels[i];
+      if (!lvEd) continue;
+      if (lvEd.params && typeof lvEd.params === "object") {
+        out.levels[i].params = deepClone(lvEd.params);
+      }
+      if (lvEd.text !== undefined) {
+        out.levels[i].text = String(lvEd.text);
+      }
+    }
+  }
+  return out;
+}
+
+function hasGameplayEdit(spellId) {
+  const ed = appState.gameplayEdits[spellId];
+  return Boolean(ed && Object.keys(ed).length > 0);
+}
+
+function getMergedSpell(rawSpell, level = appState.previewLevel) {
   if (!rawSpell) return null;
+  const lv = Math.max(0, Math.min(2, Number(level || 0)));
   const ed = appState.spellEdits[rawSpell.id];
-  if (!ed) return rawSpell;
-  const merged = deepMerge(rawSpell, ed);
-  if (ed.code !== undefined) {
-    const code = String(ed.code || "").toUpperCase().replace(/[^FWA]/g, "");
-    merged.code = code;
-    merged.patternLength = code.length;
-    merged.fire = (code.match(/F/g) || []).length;
-    merged.water = (code.match(/W/g) || []).length;
-    merged.air = (code.match(/A/g) || []).length;
+  const merged = ed ? deepMerge(rawSpell, ed) : { ...rawSpell };
+  const gp = getMergedGameplay(rawSpell.id, merged);
+
+  merged.name = gp.name;
+  merged.rarity = gp.rarity;
+  merged.category = gp.category;
+  merged.type = gp.power ? "Power" : gp.starter ? "Starter" : merged.type || "Spell";
+  const code = String(gp.code || merged.code || "").toUpperCase().replace(/[^FWA]/g, "");
+  merged.code = code;
+  merged.patternLength = code.length;
+  merged.fire = (code.match(/F/g) || []).length;
+  merged.water = (code.match(/W/g) || []).length;
+  merged.air = (code.match(/A/g) || []).length;
+  merged.previewLevel = lv;
+
+  const lvRec = gp.levels?.[lv] || gp.levels?.[0] || { params: {}, text: merged.effect || "" };
+  const lvText = String(lvRec.text || merged.effect || "");
+  merged.effect = lvText;
+  if (lv > 0 || (appState.gameplayEdits[rawSpell.id]?.levels?.[0]?.text !== undefined) || (ed && ed.effect !== undefined && ed.cleanEffect === undefined)) {
+    merged.cleanEffect = lvText;
   }
-  if (ed.effect !== undefined) {
-    if (ed.cleanEffect === undefined) merged.cleanEffect = ed.effect;
-    const hasDur = /\bDurability\s+\d+\b/i.test(ed.effect);
-    const hasChg = /(?:\bCharge\s+\d+\b|\bAt\s+\d+\s+Charges?\b)/i.test(ed.effect);
-    merged.hasDurability = hasDur;
-    merged.hasCharge = hasChg;
-    merged.tubeMode = hasDur && hasChg ? "both" : hasDur ? "durability" : hasChg ? "charge" : "none";
-  }
+  const hasDur = /\bDurability\s+\d+\b/i.test(lvText) || Boolean(lvRec.params?.dur);
+  const hasChg = /(?:\bCharge\s+\d+\b|\bAt\s+\d+\s+Charges?\b)/i.test(lvText) || Boolean(lvRec.params?.at);
+  merged.hasDurability = hasDur;
+  merged.hasCharge = hasChg;
+  merged.tubeMode = hasDur && hasChg ? "both" : hasDur ? "durability" : hasChg ? "charge" : "none";
   return merged;
 }
 
@@ -117,6 +220,7 @@ function getFilteredSpells() {
     if (cat !== "all" && sp.category !== cat) return false;
     if (kind !== "all" && sp.type !== kind) return false;
     if (orbs !== "all" && Number(sp.patternLength || 0) !== Number(orbs)) return false;
+    if (st === "gameplay_edited" && !hasGameplayEdit(sp.id)) return false;
     if (st === "has_tube" && (!sp.tubeMode || sp.tubeMode === "none")) return false;
     if (st === "override" && countOverrides(appState.cardOverrides[sp.id]) === 0) return false;
     if (st === "has_art" && !(sp.customArt || sp.matchedArtV3 || sp.matchedArt)) return false;
@@ -163,6 +267,7 @@ function pushUndoSnapshot() {
     globalConfig: deepClone(appState.globalConfig),
     cardOverrides: deepClone(appState.cardOverrides),
     spellEdits: deepClone(appState.spellEdits),
+    gameplayEdits: deepClone(appState.gameplayEdits),
   });
   if (appState.undoStack.length > 40) appState.undoStack.shift();
   appState.redoStack = [];
@@ -194,10 +299,12 @@ function performUndo() {
     globalConfig: deepClone(appState.globalConfig),
     cardOverrides: deepClone(appState.cardOverrides),
     spellEdits: deepClone(appState.spellEdits),
+    gameplayEdits: deepClone(appState.gameplayEdits),
   });
   appState.globalConfig = snap.globalConfig;
   appState.cardOverrides = snap.cardOverrides;
   appState.spellEdits = snap.spellEdits;
+  appState.gameplayEdits = snap.gameplayEdits || {};
   markDirty(true);
   updateUndoButtons();
   refreshAllUI();
@@ -210,10 +317,12 @@ function performRedo() {
     globalConfig: deepClone(appState.globalConfig),
     cardOverrides: deepClone(appState.cardOverrides),
     spellEdits: deepClone(appState.spellEdits),
+    gameplayEdits: deepClone(appState.gameplayEdits),
   });
   appState.globalConfig = snap.globalConfig;
   appState.cardOverrides = snap.cardOverrides;
   appState.spellEdits = snap.spellEdits;
+  appState.gameplayEdits = snap.gameplayEdits || {};
   markDirty(true);
   updateUndoButtons();
   refreshAllUI();
@@ -237,12 +346,15 @@ async function persistState(silent = false) {
       globalConfig: appState.globalConfig,
       cardOverrides: appState.cardOverrides,
       spellEdits: appState.spellEdits,
+      gameplayEdits: appState.gameplayEdits,
       customPresets: appState.customPresets,
     });
     markDirty(false);
     if (!silent) toast("Đã lưu trạng thái Spell Card Studio.");
+    return true;
   } catch (err) {
     toast(`Lỗi lưu: ${err.message}`, "err");
+    return false;
   }
 }
 
@@ -361,7 +473,11 @@ function renderActiveCanvas() {
 
 function updateActiveCardMeta(sp) {
   const ovCount = countOverrides(appState.cardOverrides[sp.id]);
-  dom.activeCardMeta.textContent = `${sp.name} · ${sp.rarity} · ${sp.category} · ${sp.code || "-"}` + (ovCount ? ` · ${ovCount} override` : "");
+  const lvLbl = appState.previewLevel === 0 ? "Lv0" : "+".repeat(appState.previewLevel);
+  dom.activeCardMeta.textContent =
+    `${sp.name}${appState.previewLevel > 0 ? "+".repeat(appState.previewLevel) : ""} (${lvLbl}) · ${sp.rarity} · ${sp.category} · ${sp.code || "-"}` +
+    (hasGameplayEdit(sp.id) ? " · Đã chỉnh số" : "") +
+    (ovCount ? ` · ${ovCount} override` : "");
 }
 
 function applyCanvasZoom() {
@@ -395,8 +511,8 @@ function renderGridView() {
     const cardWrap = document.createElement("div");
     cardWrap.className = "grid-item";
     const c = document.createElement("canvas");
-    c.width = 375;
-    c.height = 500;
+    c.width = Math.round(CARD_W * 0.5);
+    c.height = Math.round(CARD_H * 0.5);
     const ctx = c.getContext("2d");
     ctx.scale(0.5, 0.5);
     renderer.render(ctx, sp, appState.globalConfig, appState.cardOverrides[sp.id], appState.assets, {
@@ -511,6 +627,12 @@ function renderCardList() {
 
     const badges = document.createElement("div");
     badges.className = "row-badges";
+    if (hasGameplayEdit(sp.id)) {
+      const gd = document.createElement("span");
+      gd.className = "gameplay-dot";
+      gd.title = "Thẻ này đã chỉnh thông số Gameplay (Lv0 / + / ++)";
+      badges.appendChild(gd);
+    }
     if (countOverrides(appState.cardOverrides[sp.id]) > 0) {
       const od = document.createElement("span");
       od.className = "override-dot";
@@ -631,6 +753,7 @@ function buildInspector() {
     ...(appState.assets.frames?.wood || []).map((f) => ({ value: f.id, label: f.name })),
     ...(appState.assets.frames?.iron || []).map((f) => ({ value: f.id, label: f.name })),
     ...(appState.assets.frames?.brass || []).map((f) => ({ value: f.id, label: f.name })),
+    ...(appState.assets.frames?.unique || []).map((f) => ({ value: f.id, label: f.name })),
     ...(appState.assets.frames?.plain || []).map((f) => ({ value: f.id, label: f.name })),
     ...(appState.assets.frames?.tube || []).map((f) => ({ value: f.id, label: `[Ống] ${f.name}` })),
     ...(appState.assets.frames?.uploads || []).map((f) => ({ value: f.id, label: `[Upload] ${f.name}` })),
@@ -669,7 +792,7 @@ function buildInspector() {
         { path: "frames.Rare.customFile", label: "Khung chỉ định", type: "select", options: allFrameOptions },
         { type: "sub", label: "Legendary & Unique" },
         { path: "frames.Legendary.family", label: "Legendary", type: "select", options: [{ value: "brass", label: "Brass" }, { value: "iron", label: "Iron / Steel" }, { value: "wood", label: "Wood" }, { value: "plain", label: "Plain (No divider)" }] },
-        { path: "frames.Unique.family", label: "Unique", type: "select", options: [{ value: "brass", label: "Brass" }, { value: "iron", label: "Iron / Steel" }, { value: "wood", label: "Wood" }, { value: "plain", label: "Plain (No divider)" }] },
+        { path: "frames.Unique.family", label: "Unique", type: "select", options: [{ value: "unique", label: "Unique (gỗ tím)" }, { value: "brass", label: "Brass" }, { value: "iron", label: "Iron / Steel" }, { value: "wood", label: "Wood" }, { value: "plain", label: "Plain (No divider)" }] },
         { type: "sub", label: "Ống chất lỏng (Durability / Charge)" },
         { path: "frames.autoTubes", label: "Tự động đổi khung ống", type: "bool" },
         { path: "frames.tubeModeOverride", label: "Chế độ ống viền", type: "select", options: [{ value: "auto", label: "Tự động theo Excel (Dur/Chg)" }, { value: "none", label: "Tắt ống (khung thường)" }, { value: "durability", label: "Ống trái (Durability)" }, { value: "charge", label: "Ống phải (Charge)" }, { value: "both", label: "Cả 2 bên (Dur + Chg)" }] },
@@ -684,7 +807,7 @@ function buildInspector() {
       open: false,
       controls: [
         { path: "art.artSet", label: "Bộ hình minh họa", type: "select", options: [{ value: "v3", label: "Mới V3 (màu khác biệt)" }] },
-        { path: "art.x", label: "Vị trí Art X", type: "range", min: 100, max: 650, step: 1 },
+        { path: "art.x", label: "Vị trí Art X", type: "range", min: 80, max: 544, step: 1 },
         { path: "art.y", label: "Vị trí Art Y", type: "range", min: 100, max: 700, step: 1 },
         { path: "art.scale", label: "Tỷ lệ Art", type: "range", min: 0.2, max: 2.0, step: 0.02 },
         { path: "art.rotation", label: "Xoay Art (°)", type: "range", min: -45, max: 45, step: 1 },
@@ -710,7 +833,7 @@ function buildInspector() {
       controls: [
         { path: "orbs.visible", label: "Hiện ngọc Pattern", type: "bool" },
         { path: "orbs.style", label: "Kiểu ngọc", type: "select", options: [{ value: "plain", label: "Orb thủy tinh trơn (không nhân)" }, { value: "emblem", label: "Orb có biểu tượng bên trong" }] },
-        { path: "orbs.x", label: "Vị trí X", type: "range", min: 150, max: 600, step: 1 },
+        { path: "orbs.x", label: "Vị trí X", type: "range", min: 100, max: 524, step: 1 },
         { path: "orbs.y", label: "Vị trí Y", type: "range", min: 20, max: 200, step: 1 },
         { path: "orbs.size", label: "Kích thước ngọc", type: "range", min: 20, max: 160, step: 1 },
         { path: "orbs.gap", label: "Khoảng cách", type: "range", min: -8, max: 24, step: 1 },
@@ -725,9 +848,9 @@ function buildInspector() {
       controls: [
         { path: "name.visible", label: "Hiện tên Card", type: "bool" },
         { path: "name.center", label: "Căn giữa (Center)", type: "bool" },
-        { path: "name.x", label: "Vị trí X", type: "range", min: 80, max: 670, step: 1 },
+        { path: "name.x", label: "Vị trí X", type: "range", min: 60, max: 564, step: 1 },
         { path: "name.y", label: "Vị trí Y", type: "range", min: 80, max: 940, step: 1 },
-        { path: "name.maxWidth", label: "Chiều rộng tối đa", type: "range", min: 220, max: 660, step: 4 },
+        { path: "name.maxWidth", label: "Chiều rộng tối đa", type: "range", min: 200, max: 560, step: 4 },
         { path: "name.letterSet", label: "Bộ chữ tên Card", type: "select", options: letterSetOpts },
         { path: "name.fontFamily", label: "Font chữ", type: "select", options: fontOpts },
         { path: "name.fontSize", label: "Cỡ chữ", type: "range", min: 12, max: 96, step: 1 },
@@ -741,7 +864,7 @@ function buildInspector() {
         { type: "sub", label: "Bảng tên (Plaque / Strip)" },
         { path: "name.plaqueStyle", label: "Kiểu bảng tên", type: "select", options: [{ value: "none", label: "Không bảng nền" }, { value: "wood", label: "Bảng gỗ đinh tán" }, { value: "strip", label: "Dải màu ngang" }] },
         { path: "name.plaqueY", label: "Vị trí bảng Y", type: "range", min: 80, max: 940, step: 1 },
-        { path: "name.plaqueWidth", label: "Rộng bảng", type: "range", min: 260, max: 680, step: 4 },
+        { path: "name.plaqueWidth", label: "Rộng bảng", type: "range", min: 220, max: 560, step: 4 },
         { path: "name.plaqueHeight", label: "Cao bảng", type: "range", min: 34, max: 90, step: 1 },
         { path: "name.plaqueColor", label: "Màu bảng", type: "color" },
         { path: "name.plaqueBorderColor", label: "Màu viền bảng", type: "color" },
@@ -755,9 +878,9 @@ function buildInspector() {
       controls: [
         { path: "description.visible", label: "Hiện mô tả", type: "bool" },
         { path: "description.center", label: "Căn giữa (Center)", type: "bool" },
-        { path: "description.x", label: "Vị trí tâm X", type: "range", min: 100, max: 650, step: 1 },
+        { path: "description.x", label: "Vị trí tâm X", type: "range", min: 80, max: 544, step: 1 },
         { path: "description.y", label: "Vị trí tâm Y", type: "range", min: 520, max: 940, step: 1 },
-        { path: "description.width", label: "Khung rộng", type: "range", min: 140, max: 700, step: 4 },
+        { path: "description.width", label: "Khung rộng", type: "range", min: 140, max: 568, step: 4 },
         { path: "description.height", label: "Khung cao", type: "range", min: 48, max: 360, step: 4 },
         { path: "description.fontFamily", label: "Font chữ", type: "select", options: fontOpts },
         { path: "description.fontSize", label: "Cỡ chữ", type: "range", min: 10, max: 72, step: 1 },
@@ -792,12 +915,12 @@ function buildInspector() {
         { path: "stats.metallicStyle", label: "Chữ ánh kim loại", type: "bool" },
         { type: "sub", label: "Huy hiệu Category (góc Art)", subGroup: "categoryBadge" },
         { path: "categoryBadge.visible", label: "Hiện Category", type: "bool" },
-        { path: "categoryBadge.x", label: "Vị trí X", type: "range", min: 50, max: 700, step: 1 },
+        { path: "categoryBadge.x", label: "Vị trí X", type: "range", min: 40, max: 584, step: 1 },
         { path: "categoryBadge.y", label: "Vị trí Y", type: "range", min: 60, max: 940, step: 1 },
         { path: "categoryBadge.size", label: "Kích thước", type: "range", min: 20, max: 150, step: 1 },
         { type: "sub", label: "Nhóm Combat — Vị trí 1 (Ưu tiên 1)", subGroup: "stats.slot1" },
         { path: "stats.slot1.visible", label: "Hiện Combat 1", type: "bool" },
-        { path: "stats.slot1.x", label: "Vị trí X (Trái)", type: "range", min: 20, max: 690, step: 1 },
+        { path: "stats.slot1.x", label: "Vị trí X (Trái)", type: "range", min: 20, max: 560, step: 1 },
         { path: "stats.slot1.y", label: "Vị trí Y", type: "range", min: 500, max: 945, step: 1 },
         { path: "stats.slot1.iconSize", label: "Cỡ Icon", type: "range", min: 16, max: 140, step: 1 },
         { path: "stats.slot1.fontSize", label: "Cỡ Số", type: "range", min: 14, max: 120, step: 1 },
@@ -806,7 +929,7 @@ function buildInspector() {
         { path: "stats.slot1.customIcon", label: "Đổi Icon", type: "iconPicker" },
         { type: "sub", label: "Nhóm Combat — Vị trí 2 (Ưu tiên 2)", subGroup: "stats.slot2" },
         { path: "stats.slot2.visible", label: "Hiện Combat 2", type: "bool" },
-        { path: "stats.slot2.x", label: "Vị trí X (Trái)", type: "range", min: 20, max: 690, step: 1 },
+        { path: "stats.slot2.x", label: "Vị trí X (Trái)", type: "range", min: 20, max: 560, step: 1 },
         { path: "stats.slot2.y", label: "Vị trí Y", type: "range", min: 500, max: 945, step: 1 },
         { path: "stats.slot2.iconSize", label: "Cỡ Icon", type: "range", min: 16, max: 140, step: 1 },
         { path: "stats.slot2.fontSize", label: "Cỡ Số", type: "range", min: 14, max: 120, step: 1 },
@@ -815,7 +938,7 @@ function buildInspector() {
         { path: "stats.slot2.customIcon", label: "Đổi Icon", type: "iconPicker" },
         { type: "sub", label: "Nhóm Combat — Vị trí 3 (Ưu tiên 3)", subGroup: "stats.slot3" },
         { path: "stats.slot3.visible", label: "Hiện Combat 3", type: "bool" },
-        { path: "stats.slot3.x", label: "Vị trí X (Trái)", type: "range", min: 20, max: 690, step: 1 },
+        { path: "stats.slot3.x", label: "Vị trí X (Trái)", type: "range", min: 20, max: 560, step: 1 },
         { path: "stats.slot3.y", label: "Vị trí Y", type: "range", min: 500, max: 945, step: 1 },
         { path: "stats.slot3.iconSize", label: "Cỡ Icon", type: "range", min: 16, max: 140, step: 1 },
         { path: "stats.slot3.fontSize", label: "Cỡ Số", type: "range", min: 14, max: 120, step: 1 },
@@ -824,7 +947,7 @@ function buildInspector() {
         { path: "stats.slot3.customIcon", label: "Đổi Icon", type: "iconPicker" },
         { type: "sub", label: "Nhóm Meta — Vị trí riêng (Dur / CD / Rep / Eph / Replace)", subGroup: "stats.slot4" },
         { path: "stats.slot4.visible", label: "Hiện Meta (Slot 4)", type: "bool" },
-        { path: "stats.slot4.x", label: "Vị trí X (Trái)", type: "range", min: 20, max: 690, step: 1 },
+        { path: "stats.slot4.x", label: "Vị trí X (Trái)", type: "range", min: 20, max: 560, step: 1 },
         { path: "stats.slot4.y", label: "Vị trí Y", type: "range", min: 500, max: 945, step: 1 },
         { path: "stats.slot4.iconSize", label: "Cỡ Icon", type: "range", min: 16, max: 140, step: 1 },
         { path: "stats.slot4.fontSize", label: "Cỡ Số", type: "range", min: 14, max: 120, step: 1 },
@@ -966,7 +1089,7 @@ function buildInspector() {
             applyConfigEdits(
               [
                 [ctrl.path, true],
-                [`${prefix}.x`, 375],
+                [`${prefix}.x`, Math.round(CARD_W * 0.5)],
                 [`${prefix}.align`, "center"],
               ],
               true
@@ -1053,7 +1176,7 @@ function syncInspectorValues() {
       (nameCentered && (b.path === "name.x" || b.path === "name.align")) ||
       (descCentered && (b.path === "description.x" || b.path === "description.align"));
     let val = getByPath(cfg, b.path);
-    if (isLocked && (b.path === "name.x" || b.path === "description.x")) val = 375;
+    if (isLocked && (b.path === "name.x" || b.path === "description.x")) val = Math.round(CARD_W * 0.5);
     if (isLocked && (b.path === "name.align" || b.path === "description.align")) val = "center";
 
     const isOv = ov ? hasOverride(ov, b.path) : false;
@@ -1097,6 +1220,326 @@ function syncInspectorValues() {
     if ([...dom.numberSetSelect.options].some((o) => o.value === numVal)) {
       dom.numberSetSelect.value = numVal;
     }
+  }
+}
+
+// GAMEPLAY 3-LEVEL EDITOR & SYNC TO GAME
+function setPreviewLevel(lv) {
+  const clamped = Math.max(0, Math.min(2, Number(lv || 0)));
+  appState.previewLevel = clamped;
+  if (dom.levelPreviewGroup) {
+    dom.levelPreviewGroup.querySelectorAll(".seg-btn").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.level) === clamped);
+    });
+  }
+  renderActiveCanvas();
+  if (appState.viewMode === "grid") renderGridView();
+  syncDataDrawer();
+  highlightGameplayLevel(clamped);
+}
+
+function setRightTab(tab) {
+  appState.rightTab = tab === "layout" ? "layout" : "gameplay";
+  const isGp = appState.rightTab === "gameplay";
+  if (dom.tabBtnGameplay) {
+    dom.tabBtnGameplay.classList.toggle("active", isGp);
+    dom.tabBtnGameplay.setAttribute("aria-selected", String(isGp));
+  }
+  if (dom.tabBtnLayout) {
+    dom.tabBtnLayout.classList.toggle("active", !isGp);
+    dom.tabBtnLayout.setAttribute("aria-selected", String(!isGp));
+  }
+  if (dom.panelGameplay) dom.panelGameplay.hidden = !isGp;
+  if (dom.panelLayout) dom.panelLayout.hidden = isGp;
+  if (isGp) renderGameplayPanel();
+}
+
+function highlightGameplayLevel(lv) {
+  if (!dom.panelGameplay) return;
+  dom.panelGameplay.querySelectorAll(".gp-text-card").forEach((el) => {
+    el.classList.toggle("active-level", Number(el.dataset.level) === lv);
+  });
+  dom.panelGameplay.querySelectorAll(".gp-num-input").forEach((el) => {
+    el.classList.toggle("is-active-lv", Number(el.dataset.level) === lv);
+  });
+}
+
+function syncTextWithParamChange(text, key, oldVal, newVal) {
+  if (!text) return text;
+  const sNew = newVal === 99 && key === "rep" ? "INF" : String(newVal);
+  const sOld = oldVal === 99 && key === "rep" ? "INF" : oldVal != null ? String(oldVal) : "";
+
+  const patterns = {
+    d: [/\b(Deal\s+)(\d+)(\s+damage)\b/i],
+    hits: [/\b(damage,?\s+)(\d+)(\s+times?)\b/i],
+    burn: [/\b(Apply\s+)(\d+)(\s+Burn)\b/i, /\b(\+)(\d+)(\s+Burn)\b/i],
+    shield: [/\b(Gain\s+)(\d+)(\s+Shield)\b/i, /\b(and\s+gain\s+)(\d+)(\s+Shield)\b/i],
+    heal: [/\b(Heal\s+)(\d+)\b/i, /\b(heals?\s+)(\d+)\b/i],
+    dodge: [/\b(Gain\s+)(\d+)(\s+Dodge)\b/i],
+    thorns: [/\b(Gain\s+)(\d+)(\s+Thorns)\b/i],
+    power: [/\b(Gain\s+)(\d+)(\s+(?:Power|Might))\b/i],
+    weak: [/\b(Apply\s+)(\d+)(\s+Weakened)\b/i],
+    vuln: [/\b(Apply\s+)(\d+)(\s+Vulnerable)\b/i],
+    expose: [/\b(Apply\s+)(\d+)(\s+Expose)\b/i],
+    stun: [/\b(Apply\s+)(\d+)(\s+Stun)\b/i, /\b(Stun\s+.*?for\s+)(\d+)\b/i],
+    rep: [/\b(Repeatable\s+)(\d+|INF|∞)\b/i],
+    dur: [/\b(Durability\s+)(\d+)\b/i],
+    cd: [/\b(Cooldown\s+)(\d+)\b/i],
+    at: [/\b(At\s+)(\d+)(\s+Charges?)\b/i],
+    next: [/\b(Get\s+)(\d+)(\s+more\s+marbles?)\b/i, /\b(\+)(\d+)(\s+marbles?\s+next\s+turn)\b/i],
+    self: [/\b(Take\s+)(\d+)(\s+damage)\b/i],
+    lose: [/\b(Lose\s+)(\d+)(\s+HP)\b/i],
+    sburn: [/\b(Gain\s+)(\d+)(\s+Burn)\b/i],
+    svuln: [/\b(Gain\s+)(\d+)(\s+Vulnerable)\b/i],
+    sweak: [/\b(Apply\s+)(\d+)(\s+Weakened\s+to\s+yourself)\b/i, /\b(Gain\s+)(\d+)(\s+Weakened)\b/i],
+  };
+
+  const list = patterns[key];
+  if (list) {
+    for (const re of list) {
+      if (re.test(text)) {
+        return text.replace(re, (_, p1, _p2, p3 = "") => `${p1}${sNew}${p3}`);
+      }
+    }
+  }
+  if (sOld && sOld !== sNew) {
+    const escaped = sOld.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const numRe = new RegExp(`(?<!\\d)${escaped}(?!\\d)`);
+    if (numRe.test(text)) {
+      return text.replace(numRe, sNew);
+    }
+  }
+  return text;
+}
+
+function ensureGameplayEdit(spellId) {
+  const gp = getMergedGameplay(spellId);
+  if (!appState.gameplayEdits[spellId]) {
+    appState.gameplayEdits[spellId] = {
+      name: gp.name,
+      code: gp.code,
+      rarity: gp.rarity,
+      category: gp.category,
+      targeted: gp.targeted,
+      power: gp.power,
+      ephemeral: gp.ephemeral,
+      shorten: gp.shorten,
+      levels: deepClone(gp.levels),
+    };
+  } else if (!Array.isArray(appState.gameplayEdits[spellId].levels)) {
+    appState.gameplayEdits[spellId].levels = deepClone(gp.levels);
+  }
+  return appState.gameplayEdits[spellId];
+}
+
+function mutateGameplay(spellId, mutator, { undoGroup = "", rebuildMatrix = false } = {}) {
+  if (!spellId) return;
+  if (undoGroup) pushGroupedUndo(undoGroup);
+  else pushUndoSnapshot();
+  const ed = ensureGameplayEdit(spellId);
+  mutator(ed);
+  markDirty(true);
+  renderActiveCanvas();
+  renderCardList();
+  syncDataDrawer();
+  if (appState.viewMode === "grid") renderGridView();
+  if (rebuildMatrix) renderGameplayPanel();
+  else updateGameplayHeaderBadges(spellId);
+}
+
+function updateGameplayHeaderBadges(spellId) {
+  const edited = hasGameplayEdit(spellId);
+  if (dom.gpEditedBadge) dom.gpEditedBadge.hidden = !edited;
+  if (dom.btnResetGameplayCard) dom.btnResetGameplayCard.hidden = !edited;
+}
+
+function populateAddParamSelect(usedKeys) {
+  if (!dom.gpAddParamSelect) return;
+  dom.gpAddParamSelect.innerHTML = "";
+  const opt0 = document.createElement("option");
+  opt0.value = "";
+  opt0.textContent = "+ Chọn chỉ số để thêm...";
+  dom.gpAddParamSelect.appendChild(opt0);
+
+  const groups = new Map();
+  for (const def of GAMEPLAY_PARAM_DEFS) {
+    if (usedKeys.has(def.key)) continue;
+    if (!groups.has(def.group)) groups.set(def.group, []);
+    groups.get(def.group).push(def);
+  }
+  for (const [grpName, items] of groups.entries()) {
+    const og = document.createElement("optgroup");
+    og.label = grpName;
+    for (const def of items) {
+      const o = document.createElement("option");
+      o.value = def.key;
+      o.textContent = `${def.label} [${def.key}]`;
+      og.appendChild(o);
+    }
+    dom.gpAddParamSelect.appendChild(og);
+  }
+}
+
+function renderGameplayPanel() {
+  const raw = appState.spells.find((s) => s.id === appState.activeId) || appState.spells[0];
+  if (!raw || !dom.gpParamsMatrix) return;
+  const gp = getMergedGameplay(raw.id, raw);
+
+  dom.gpCardTitle.textContent = gp.name || raw.id;
+  dom.gpCardIdBadge.textContent = raw.id;
+  updateGameplayHeaderBadges(raw.id);
+
+  dom.gpName.value = gp.name || "";
+  dom.gpCode.value = gp.code || "";
+  dom.gpRarity.value = gp.rarity || "Common";
+  dom.gpCategory.value = gp.category || "Utility";
+  dom.gpTargeted.checked = Boolean(gp.targeted);
+  dom.gpPower.checked = Boolean(gp.power);
+  dom.gpEph.checked = Boolean(gp.ephemeral);
+  dom.gpShorten.checked = Boolean(gp.shorten);
+
+  // Collect all numeric parameter keys present across L0 / L1 / L2
+  const usedKeys = new Set();
+  for (let i = 0; i < 3; i++) {
+    const p = gp.levels?.[i]?.params || {};
+    for (const k of Object.keys(p)) {
+      if (k !== "all") usedKeys.add(k);
+    }
+  }
+  const orderedKeys = [
+    ...GAMEPLAY_PARAM_DEFS.map((d) => d.key).filter((k) => usedKeys.has(k)),
+    ...[...usedKeys].filter((k) => !PARAM_DEF_MAP[k]),
+  ];
+
+  dom.gpParamsMatrix.innerHTML = "";
+  if (!orderedKeys.length) {
+    const empty = document.createElement("div");
+    empty.className = "gp-matrix-empty";
+    empty.textContent = "Thẻ này không có số cố định (chủ yếu hiệu ứng đặc biệt). Bạn có thể bấm '+ Thêm' nếu muốn gắn thêm chỉ số.";
+    dom.gpParamsMatrix.appendChild(empty);
+  } else {
+    for (const pkey of orderedKeys) {
+      const def = PARAM_DEF_MAP[pkey] || { key: pkey, label: pkey, allowInf: false };
+      const row = document.createElement("div");
+      row.className = "gp-matrix-row";
+
+      const lbl = document.createElement("div");
+      lbl.className = "gp-param-label";
+      const nm = document.createElement("span");
+      nm.className = "gp-param-name";
+      nm.textContent = def.label.replace(/\s*\([^)]*\)$/, "");
+      nm.title = def.label;
+      const kp = document.createElement("span");
+      kp.className = "gp-param-key";
+      kp.textContent = pkey;
+      lbl.appendChild(nm);
+      lbl.appendChild(kp);
+      row.appendChild(lbl);
+
+      for (let lv = 0; lv < 3; lv++) {
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.spellcheck = false;
+        inp.className = `gp-num-input${lv === appState.previewLevel ? " is-active-lv" : ""}`;
+        inp.dataset.level = String(lv);
+        inp.placeholder = "—";
+        const curVal = gp.levels?.[lv]?.params?.[pkey];
+        inp.value = curVal === undefined || curVal === null ? "" : (pkey === "rep" && Number(curVal) >= 99 ? "INF" : String(curVal));
+        inp.addEventListener("focus", () => {
+          if (appState.previewLevel !== lv) setPreviewLevel(lv);
+        });
+        inp.addEventListener("change", () => {
+          const str = inp.value.trim();
+          mutateGameplay(
+            raw.id,
+            (ed) => {
+              const lvObj = ed.levels[lv];
+              const prevVal = lvObj.params[pkey];
+              if (str === "") {
+                delete lvObj.params[pkey];
+              } else {
+                const up = str.toUpperCase();
+                let parsed;
+                if (def.allowInf && (up === "INF" || up === "∞")) {
+                  parsed = 99;
+                } else {
+                  const num = Number(str);
+                  if (Number.isNaN(num)) {
+                    inp.value = prevVal === undefined ? "" : String(prevVal);
+                    return;
+                  }
+                  parsed = Math.round(num);
+                }
+                lvObj.params[pkey] = parsed;
+                if (appState.autoSyncText && prevVal !== parsed) {
+                  lvObj.text = syncTextWithParamChange(lvObj.text, pkey, prevVal, parsed);
+                  const ta = dom[`gpText${lv}`];
+                  if (ta) ta.value = lvObj.text;
+                }
+              }
+            },
+            { undoGroup: `gp-${raw.id}-${pkey}-${lv}` }
+          );
+        });
+        row.appendChild(inp);
+      }
+
+      const rmBtn = document.createElement("button");
+      rmBtn.type = "button";
+      rmBtn.className = "gp-rm-btn";
+      rmBtn.title = `Xóa chỉ số ${pkey} khỏi cả 3 cấp`;
+      rmBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+      rmBtn.addEventListener("click", () => {
+        mutateGameplay(
+          raw.id,
+          (ed) => {
+            for (let i = 0; i < 3; i++) delete ed.levels[i].params[pkey];
+          },
+          { rebuildMatrix: true }
+        );
+      });
+      row.appendChild(rmBtn);
+      dom.gpParamsMatrix.appendChild(row);
+    }
+  }
+
+  for (let lv = 0; lv < 3; lv++) {
+    const cb = dom[`gpAll${lv}`];
+    if (cb) cb.checked = Boolean(gp.levels?.[lv]?.params?.all);
+    const ta = dom[`gpText${lv}`];
+    if (ta) ta.value = gp.levels?.[lv]?.text || "";
+  }
+  populateAddParamSelect(usedKeys);
+  highlightGameplayLevel(appState.previewLevel);
+}
+
+async function syncToGame(force = false) {
+  if (appState.syncing) return;
+  appState.syncing = true;
+  const btns = [dom.btnSyncGame, dom.btnSyncGamePanel].filter(Boolean);
+  btns.forEach((b) => {
+    b.disabled = true;
+    b.classList.add("is-syncing");
+  });
+  if (dom.syncStatusNote) dom.syncStatusNote.textContent = "Đang đồng bộ sang Behind The Curtain...";
+  try {
+    const saved = await persistState(true);
+    if (!saved) return;
+    const res = await apiPost("/api/sync-to-game", { force });
+    const nowStr = new Date().toLocaleTimeString("vi-VN", { hour12: false });
+    const secStr = (Number(res.elapsedMs || 0) / 1000).toFixed(2);
+    const note = `Đã đồng bộ lúc ${nowStr} (${secStr}s · ${res.balanceCardsCount} thẻ · ${res.rebakedArts} art mới)`;
+    if (dom.syncStatusNote) dom.syncStatusNote.textContent = note;
+    toast(`Đã đồng bộ ${res.cardsCount} thẻ vào game (${secStr}s) — Godot đang mở tự nạp lại ngay!`);
+  } catch (err) {
+    if (dom.syncStatusNote) dom.syncStatusNote.textContent = `Lỗi đồng bộ: ${err.message}`;
+    toast(`Lỗi đồng bộ sang Game: ${err.message}`, "err");
+  } finally {
+    appState.syncing = false;
+    btns.forEach((b) => {
+      b.disabled = false;
+      b.classList.remove("is-syncing");
+    });
   }
 }
 
@@ -1375,7 +1818,7 @@ function setupCanvasInteraction() {
       lockX,
       pointerId: ev.pointerId,
       startPt: pt,
-      startX: Number(getByPath(cfg, paths[0]) ?? 375),
+      startX: Number(getByPath(cfg, paths[0]) ?? Math.round(CARD_W * 0.5)),
       startY: Number(getByPath(cfg, paths[1]) ?? 500),
       pushed: false,
     };
@@ -1471,7 +1914,7 @@ function setupCanvasInteraction() {
         applyConfigEdits(
           [
             ["description.fontSize", clamp(Math.round(curFs + dir * 2), 10, 72)],
-            ["description.width", clamp(Math.round(curW * factor), 140, 700)],
+            ["description.width", clamp(Math.round(curW * factor), 140, 568)],
             ["description.height", clamp(Math.round(curH * factor), 48, 360)],
           ],
           false
@@ -1551,6 +1994,7 @@ function refreshSelectionAndRender() {
   updateScopeBanner();
   syncInspectorValues();
   syncDataDrawer();
+  renderGameplayPanel();
   renderActiveCanvas();
   if (appState.viewMode === "grid") renderGridView();
 }
@@ -1566,16 +2010,22 @@ function refreshAllUI() {
 }
 
 async function loadBootstrap(reload = false) {
+  if (reload) {
+    renderer.imageCache.clear();
+    renderer.pendingUrls.clear();
+  }
   const data = reload ? await apiPost("/api/reload", {}) : await apiGet("/api/bootstrap");
   if (data.spellsError) toast(`Cảnh báo Excel: ${data.spellsError}`, "warn");
 
   appState.spells = data.spells || [];
+  appState.baseGameplay = data.baseGameplay || {};
   appState.assets = data.assets || appState.assets;
   const st = data.state || {};
   appState.paths = st.paths || {};
   appState.globalConfig = deepMerge(DEFAULT_GLOBAL_CONFIG, st.globalConfig || {});
   appState.cardOverrides = st.cardOverrides || {};
   appState.spellEdits = st.spellEdits || {};
+  appState.gameplayEdits = st.gameplayEdits || {};
   appState.customPresets = st.customPresets || [];
 
   if (!appState.activeId || !appState.spells.some((s) => s.id === appState.activeId)) {
@@ -1595,18 +2045,23 @@ async function loadBootstrap(reload = false) {
 
 function cacheDom() {
   const ids = [
-    "dynamicFontsStyle", "btnViewSingle", "btnViewGrid", "btnUndo", "btnRedo",
+    "dynamicFontsStyle", "btnViewSingle", "btnViewGrid", "levelPreviewGroup", "btnLv0", "btnLv1", "btnLv2", "btnUndo", "btnRedo",
     "presetSelect", "btnSavePreset", "artSetSelect", "iconThemeSelect", "numberSetSelect", "btnGuides", "btnZoomOut", "btnZoomFit", "zoomLabel", "btnZoomIn",
-    "btnReload", "btnSaveState", "dirtyDot", "saveLabel", "btnExportOne", "btnExportBatch", "btnSettings",
+    "btnReload", "btnSaveState", "dirtyDot", "saveLabel", "btnSyncGame", "btnExportOne", "btnExportBatch", "btnSettings",
     "searchInput", "filterRarity", "filterCategory", "filterKind", "filterOrbs", "filterState",
     "selectAllFiltered", "selectAllText", "selectedBadge", "btnClearSelection", "cardList",
     "singleStage", "canvasViewport", "cardCanvas", "activeCardMeta", "gridStage", "gridSummary", "gridCards",
     "dataDrawer", "btnToggleDataDrawer", "dataDrawerBody",
     "edName", "edCode", "edRarity", "edCategory", "edType", "edEffect", "edSlot1Val", "edSlot2Val", "edSlot3Val", "edSlot4Val",
     "edArtSelect", "btnUploadArt", "edBgSelect", "btnUploadBg", "btnResetSpellData",
+    "tabBtnGameplay", "tabBtnLayout", "panelGameplay", "panelLayout",
+    "gpCardTitle", "gpCardIdBadge", "gpEditedBadge", "btnResetGameplayCard",
+    "gpName", "gpCode", "gpRarity", "gpCategory", "gpTargeted", "gpPower", "gpEph", "gpShorten",
+    "gpParamsMatrix", "gpAll0", "gpAll1", "gpAll2", "gpAddParamSelect", "btnAddParam",
+    "gpAutoSyncText", "gpText0", "gpText1", "gpText2", "btnSyncGamePanel", "syncStatusNote",
     "scopeBanner", "scopeBadge", "btnToggleGlobal", "scopeTitle", "scopeSub", "btnResetScope", "inspectorScroll",
     "iconModal", "btnUploadIconModal", "btnCloseIconModal", "iconSearchInput", "iconGroupTabs", "iconGrid", "btnIconAuto",
-    "settingsModal", "btnCloseSettings", "setSpellsXlsx", "setWorkplaceDir", "setFontsDir", "setExportDir",
+    "settingsModal", "btnCloseSettings", "setSpellsXlsx", "setWorkplaceDir", "setFontsDir", "setExportDir", "setGameDir",
     "btnExportExcel", "btnSaveSettings", "hiddenFileInput", "toastStack",
   ];
   for (const id of ids) dom[id] = $(id);
@@ -1620,8 +2075,110 @@ function bindEvents() {
 
   dom.btnViewSingle.addEventListener("click", () => setViewMode("single"));
   dom.btnViewGrid.addEventListener("click", () => setViewMode("grid"));
+  if (dom.levelPreviewGroup) {
+    dom.levelPreviewGroup.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      setPreviewLevel(Number(btn.dataset.level || 0));
+    });
+  }
   dom.btnUndo.addEventListener("click", performUndo);
   dom.btnRedo.addEventListener("click", performRedo);
+
+  if (dom.tabBtnGameplay) dom.tabBtnGameplay.addEventListener("click", () => setRightTab("gameplay"));
+  if (dom.tabBtnLayout) dom.tabBtnLayout.addEventListener("click", () => setRightTab("layout"));
+
+  if (dom.btnSyncGame) dom.btnSyncGame.addEventListener("click", () => syncToGame(false));
+  if (dom.btnSyncGamePanel) dom.btnSyncGamePanel.addEventListener("click", () => syncToGame(false));
+
+  // Gameplay 3-level panel bindings
+  if (dom.gpName) {
+    dom.gpName.addEventListener("input", () => {
+      const id = appState.activeId;
+      mutateGameplay(id, (ed) => { ed.name = dom.gpName.value; }, { undoGroup: `gp-name-${id}` });
+      if (dom.gpCardTitle) dom.gpCardTitle.textContent = dom.gpName.value || id;
+    });
+  }
+  if (dom.gpCode) {
+    dom.gpCode.addEventListener("input", () => {
+      const id = appState.activeId;
+      const clean = dom.gpCode.value.toUpperCase().replace(/[^FWA]/g, "").slice(0, 5);
+      dom.gpCode.value = clean;
+      if (clean) mutateGameplay(id, (ed) => { ed.code = clean; }, { undoGroup: `gp-code-${id}` });
+    });
+  }
+  if (dom.gpRarity) {
+    dom.gpRarity.addEventListener("change", () => {
+      mutateGameplay(appState.activeId, (ed) => { ed.rarity = dom.gpRarity.value; });
+    });
+  }
+  if (dom.gpCategory) {
+    dom.gpCategory.addEventListener("change", () => {
+      mutateGameplay(appState.activeId, (ed) => { ed.category = dom.gpCategory.value; });
+    });
+  }
+  for (const [domKey, fieldKey] of [["gpTargeted", "targeted"], ["gpPower", "power"], ["gpEph", "ephemeral"], ["gpShorten", "shorten"]]) {
+    if (dom[domKey]) {
+      dom[domKey].addEventListener("change", () => {
+        mutateGameplay(appState.activeId, (ed) => { ed[fieldKey] = dom[domKey].checked; });
+      });
+    }
+  }
+  for (let lv = 0; lv < 3; lv++) {
+    const allCb = dom[`gpAll${lv}`];
+    if (allCb) {
+      allCb.addEventListener("change", () => {
+        mutateGameplay(appState.activeId, (ed) => {
+          if (allCb.checked) ed.levels[lv].params.all = true;
+          else delete ed.levels[lv].params.all;
+        });
+      });
+    }
+    const ta = dom[`gpText${lv}`];
+    if (ta) {
+      ta.addEventListener("focus", () => {
+        if (appState.previewLevel !== lv) setPreviewLevel(lv);
+      });
+      ta.addEventListener("input", () => {
+        const id = appState.activeId;
+        mutateGameplay(id, (ed) => { ed.levels[lv].text = ta.value; }, { undoGroup: `gp-txt-${id}-${lv}` });
+      });
+    }
+  }
+  if (dom.gpAutoSyncText) {
+    dom.gpAutoSyncText.addEventListener("change", () => {
+      appState.autoSyncText = dom.gpAutoSyncText.checked;
+    });
+  }
+  if (dom.btnAddParam) {
+    dom.btnAddParam.addEventListener("click", () => {
+      const pkey = dom.gpAddParamSelect?.value;
+      if (!pkey || !appState.activeId) return;
+      const def = PARAM_DEF_MAP[pkey] || { defaultVal: 1 };
+      mutateGameplay(
+        appState.activeId,
+        (ed) => {
+          for (let i = 0; i < 3; i++) {
+            if (ed.levels[i].params[pkey] === undefined) {
+              ed.levels[i].params[pkey] = def.defaultVal;
+            }
+          }
+        },
+        { rebuildMatrix: true }
+      );
+    });
+  }
+  if (dom.btnResetGameplayCard) {
+    dom.btnResetGameplayCard.addEventListener("click", () => {
+      const id = appState.activeId;
+      if (!id || !appState.gameplayEdits[id]) return;
+      pushUndoSnapshot();
+      delete appState.gameplayEdits[id];
+      markDirty(true);
+      refreshSelectionAndRender();
+      toast("Đã khôi phục thông số gốc của thẻ.");
+    });
+  }
 
   dom.presetSelect.addEventListener("change", () => applyPresetById(dom.presetSelect.value));
   if (dom.artSetSelect) {
@@ -1769,6 +2326,7 @@ function bindEvents() {
     dom.setWorkplaceDir.value = appState.paths.workplace_dir || "";
     dom.setFontsDir.value = appState.paths.fonts_dir || "";
     dom.setExportDir.value = appState.paths.export_dir || "";
+    if (dom.setGameDir) dom.setGameDir.value = appState.paths.game_dir || "";
     dom.settingsModal.hidden = false;
   });
   dom.btnCloseSettings.addEventListener("click", () => { dom.settingsModal.hidden = true; });
@@ -1778,6 +2336,7 @@ function bindEvents() {
       workplace_dir: dom.setWorkplaceDir.value.trim(),
       fonts_dir: dom.setFontsDir.value.trim(),
       export_dir: dom.setExportDir.value.trim(),
+      game_dir: dom.setGameDir ? dom.setGameDir.value.trim() : (appState.paths.game_dir || ""),
     };
     await persistState(true);
     await loadBootstrap(true);
@@ -1830,6 +2389,9 @@ function bindEvents() {
     } else if (ev.ctrlKey && ev.key.toLowerCase() === "s") {
       ev.preventDefault();
       persistState(false);
+    } else if (ev.ctrlKey && ev.key.toLowerCase() === "g") {
+      ev.preventDefault();
+      syncToGame(false);
     } else if (ev.key === "Escape") {
       if (!dom.iconModal.hidden || !dom.settingsModal.hidden) {
         dom.iconModal.hidden = true;
@@ -1858,7 +2420,7 @@ function bindEvents() {
         const step = ev.shiftKey ? 10 : 1;
         const dx = lockX ? 0 : (ev.key === "ArrowLeft" ? -step : ev.key === "ArrowRight" ? step : 0);
         const dy = ev.key === "ArrowUp" ? -step : ev.key === "ArrowDown" ? step : 0;
-        const curX = Number(getByPath(cfg, paths[0]) ?? 375);
+        const curX = Number(getByPath(cfg, paths[0]) ?? Math.round(CARD_W * 0.5));
         const curY = Number(getByPath(cfg, paths[1]) ?? 500);
         if (dx === 0 && dy === 0) return;
         pushGroupedUndo("nudge-" + appState.selectedElement);
@@ -1887,9 +2449,25 @@ function bindEvents() {
   setupCanvasInteraction();
 }
 
+function setupCardSet() {
+  const current = document.cookie.includes("cardset=enemy") ? "enemy" : "player";
+  document.body.classList.toggle("enemy-set", current === "enemy");
+  for (const btn of document.querySelectorAll("[data-set]")) {
+    btn.classList.toggle("active", btn.dataset.set === current);
+    btn.addEventListener("click", async () => {
+      if (btn.dataset.set === current) return;
+      if (!(await persistState(true))) return;
+      document.cookie = `cardset=${btn.dataset.set}; path=/; max-age=31536000`;
+      location.reload();
+    });
+  }
+  return current;
+}
+
 async function init() {
   cacheDom();
   bindEvents();
+  setRightTab(setupCardSet() === "enemy" ? "layout" : "gameplay");
   try {
     await loadBootstrap(false);
   } catch (err) {

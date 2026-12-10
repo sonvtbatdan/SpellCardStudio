@@ -14,7 +14,7 @@ from urllib.parse import quote
 
 from PIL import Image
 
-from backend.config import FRAME_META_FILE, THUMB_CACHE_DIR, TRIM_CACHE_DIR, ensure_dirs
+from backend.config import FRAME_META_FILE, STUDIO_CARD_FRAME_V2_DIR, THUMB_CACHE_DIR, TRIM_CACHE_DIR, ensure_dirs
 
 _META_LOCK = threading.Lock()
 
@@ -257,22 +257,29 @@ def build_assets_catalog(workplace_dir: str | Path, fonts_dir: str | Path, uploa
         "wood": [],
         "iron": [],
         "brass": [],
+        "unique": [],
         "plain": [],
         "tube": [],
         "uploads": [],
     }
 
-    if wp.is_dir():
+    if STUDIO_CARD_FRAME_V2_DIR.is_dir() or wp.is_dir():
         for family, mat_title, prefix in (
             ("wood", "Wood", "Wood Frame "),
             ("iron", "Iron", "Iron Frame "),
             ("brass", "Brass", "Brass Frame "),
+            ("unique", "Unique", "Unique Frame "),
         ):
             for idx in range(1, 6):
                 v2_path = wp / "card_frame_v2" / f"{mat_title}_Frame_{idx}_v2.png"
+                studio_v2_path = STUDIO_CARD_FRAME_V2_DIR / f"{mat_title}_Frame_{idx}_v2.png"
                 if v2_path.is_file():
                     fpath = v2_path
                     rel = f"card_frame_v2/{v2_path.name}"
+                    display_name = f"{mat_title} Frame {idx}"
+                elif studio_v2_path.is_file():
+                    fpath = studio_v2_path
+                    rel = f"card_frame_v2/{studio_v2_path.name}"
                     display_name = f"{mat_title} Frame {idx}"
                 else:
                     fpath = wp / f"{prefix}{idx}.png"
@@ -280,15 +287,16 @@ def build_assets_catalog(workplace_dir: str | Path, fonts_dir: str | Path, uploa
                     display_name = fpath.stem
                 if fpath.is_file():
                     meta = measure_frame_metrics(fpath)
+                    ver = fpath.stat().st_mtime_ns
                     frames[family].append({
                         "id": f"{family}_{idx}",
                         "name": display_name,
                         "family": family,
                         "sockets": idx,
                         "rel": rel,
-                        "url": "/api/asset/workplace/" + quote(rel) + "?trim=1&max=1000",
-                        "exportUrl": "/api/asset/workplace/" + quote(rel) + "?trim=1",
-                        "thumbUrl": "/api/asset/workplace/" + quote(rel) + "?trim=1&thumb=180",
+                        "url": "/api/asset/workplace/" + quote(rel) + f"?trim=1&max=1000&v={ver}",
+                        "exportUrl": "/api/asset/workplace/" + quote(rel) + f"?trim=1&v={ver}",
+                        "thumbUrl": "/api/asset/workplace/" + quote(rel) + f"?trim=1&thumb=180&v={ver}",
                         "meta": meta,
                     })
 

@@ -1,0 +1,264 @@
+{
+  "cards": [
+    {
+      "category": "Utility",
+      "code": "AWF",
+      "effect": "Apply 3 Weakened.",
+      "enemy": "Purple Slime",
+      "group": "big",
+      "id": "gloom_ooze",
+      "name": "Gloom Ooze",
+      "turns": 2
+    },
+    {
+      "category": "Defensive",
+      "code": "WAF",
+      "effect": "It heals 6 HP.",
+      "enemy": "Green Slime",
+      "group": "big",
+      "id": "soothing_gel",
+      "name": "Soothing Gel",
+      "turns": 2
+    },
+    {
+      "category": "Utility",
+      "code": "AFW",
+      "effect": "Apply 3 Vulnerable.",
+      "enemy": "Yellow Slime",
+      "group": "big",
+      "id": "corroding_ooze",
+      "name": "Corroding Ooze",
+      "turns": 2
+    },
+    {
+      "category": "Defensive",
+      "code": "WFA",
+      "effect": "It gains 5 Shield. It gains 4 Thorns.",
+      "enemy": "Bramble Back",
+      "group": "big",
+      "id": "briar_wall",
+      "name": "Briar Wall",
+      "turns": 2
+    },
+    {
+      "category": "Utility",
+      "code": "AFW",
+      "effect": "Confuse you: your next marbles come out hidden. Apply 4 Burn.",
+      "enemy": "Mirror Fairy",
+      "group": "big",
+      "id": "bewitching_glare",
+      "name": "Bewitching Glare",
+      "turns": 2
+    },
+    {
+      "category": "Utility",
+      "code": "AWF",
+      "effect": "It summons a slime.",
+      "enemy": "Slimelord",
+      "group": "big",
+      "id": "call_the_slimes",
+      "name": "Call the Slimes",
+      "turns": 2
+    },
+    {
+      "category": "Offensive",
+      "code": "FAW",
+      "effect": "Deal 1 damage to you 5 times.",
+      "enemy": "Rolling Bear",
+      "group": "big",
+      "id": "avalanche",
+      "name": "Avalanche",
+      "turns": 2
+    },
+    {
+      "category": "Utility",
+      "code": "FWAA",
+      "effect": "It gains 2 Might.",
+      "enemy": "Winged Turtle",
+      "group": "big",
+      "id": "might_up",
+      "name": "Might Up",
+      "turns": 2
+    },
+    {
+      "category": "Utility",
+      "code": "AFW",
+      "effect": "Lock 2 of your spells (chant a lock's 2 marbles to break it).",
+      "enemy": "Bramble Matron",
+      "group": "big",
+      "id": "overgrowth",
+      "name": "Overgrowth",
+      "turns": 1
+    },
+    {
+      "category": "Offensive",
+      "code": "FAWF",
+      "effect": "Apply 5 Burn.",
+      "enemy": "Ember Sprite",
+      "group": "big",
+      "id": "incinerate",
+      "name": "Incinerate",
+      "turns": 3
+    },
+    {
+      "category": "Defensive",
+      "code": "WAFW",
+      "effect": "Every enemy gains 8 Shield.",
+      "enemy": "Ripple Sprite",
+      "group": "big",
+      "id": "tidal_wave",
+      "name": "Tidal Wave",
+      "turns": 3
+    },
+    {
+      "category": "Utility",
+      "code": "FAAW",
+      "effect": "Apply 3 Expose and 3 Weakened.",
+      "enemy": "Zephyr Sprite",
+      "group": "big",
+      "id": "gale_force",
+      "name": "Gale Force",
+      "turns": 2
+    },
+    {
+      "category": "Defensive",
+      "code": "AWFW",
+      "effect": "It heals 15 HP.",
+      "enemy": "Yin Yang Beast",
+      "group": "big",
+      "id": "balance",
+      "name": "Balance",
+      "turns": 3
+    },
+    {
+      "category": "Utility",
+      "code": "WFAA",
+      "effect": "It gains 3 Might.",
+      "enemy": "Enraged Rolling Bear",
+      "group": "big",
+      "id": "blind_rage",
+      "name": "Blind Rage",
+      "turns": 2
+    },
+    {
+      "category": "Utility",
+      "code": "AWF",
+      "effect": "It summons 2 creatures.",
+      "enemy": "Giant Slime",
+      "group": "big",
+      "id": "spawn_brood",
+      "name": "Spawn Brood",
+      "turns": 3
+    },
+    {
+      "category": "Offensive",
+      "code": "FWA",
+      "effect": "Deal 10 damage to you.",
+      "enemy": "(dùng chung)",
+      "group": "shared",
+      "id": "crushing_blow",
+      "name": "Crushing Blow",
+      "turns": 3
+    },
+    {
+      "category": "Utility",
+      "code": "AWF",
+      "effect": "Apply 3 Vulnerable to you, and 1 damage to you 3 times.",
+      "enemy": "Good Ol' Wizard",
+      "group": "wizard",
+      "id": "cold_snap",
+      "name": "Cold Snap",
+      "turns": 0
+    },
+    {
+      "category": "Defensive",
+      "code": "AWF",
+      "effect": "He is Ethereal for 1 turn.",
+      "enemy": "Good Ol' Wizard",
+      "group": "wizard",
+      "id": "ghost_walk",
+      "name": "Ghost Walk",
+      "turns": 0
+    },
+    {
+      "category": "Defensive",
+      "code": "WAF",
+      "effect": "He gains 9 Block.",
+      "enemy": "Good Ol' Wizard",
+      "group": "wizard",
+      "id": "ice_wall",
+      "name": "Ice Wall",
+      "turns": 0
+    },
+    {
+      "category": "Offensive",
+      "code": "FWA",
+      "effect": "3 damage to you, and Silence 1 of your cards.",
+      "enemy": "Good Ol' Wizard",
+      "group": "wizard",
+      "id": "emp",
+      "name": "EMP",
+      "turns": 0
+    },
+    {
+      "category": "Utility",
+      "code": "AFW",
+      "effect": "Freeze 1 of your dice, and 3 damage to you.",
+      "enemy": "Good Ol' Wizard",
+      "group": "wizard",
+      "id": "tornado",
+      "name": "Tornado",
+      "turns": 0
+    },
+    {
+      "category": "Utility",
+      "code": "AWF",
+      "effect": "He and his Forge Spirits gain 2 Might.",
+      "enemy": "Good Ol' Wizard",
+      "group": "wizard",
+      "id": "alacrity",
+      "name": "Alacrity",
+      "turns": 0
+    },
+    {
+      "category": "Offensive",
+      "code": "FAW",
+      "effect": "10 damage to you.",
+      "enemy": "Good Ol' Wizard",
+      "group": "wizard",
+      "id": "sun_strike",
+      "name": "Sun Strike",
+      "turns": 0
+    },
+    {
+      "category": "Utility",
+      "code": "AFW",
+      "effect": "He summons a Forge Spirit.",
+      "enemy": "Good Ol' Wizard",
+      "group": "wizard",
+      "id": "forge_spirit",
+      "name": "Forge Spirit",
+      "turns": 0
+    },
+    {
+      "category": "Offensive",
+      "code": "FWA",
+      "effect": "1 damage to you 5 times, and apply 5 Burn to you.",
+      "enemy": "Good Ol' Wizard",
+      "group": "wizard",
+      "id": "chaos_meteor",
+      "name": "Chaos Meteor",
+      "turns": 0
+    },
+    {
+      "category": "Offensive",
+      "code": "FAW",
+      "effect": "5 damage to you, and you are Weakened.",
+      "enemy": "Good Ol' Wizard",
+      "group": "wizard",
+      "id": "deafening_blast",
+      "name": "Deafening Blast",
+      "turns": 0
+    }
+  ]
+}
